@@ -1,0 +1,557 @@
+{
+    "openapi": "3.0.0",
+    "paths": {
+        "/transactions": {
+            "post": {
+                "operationId": "TransactionController_create",
+                "summary": "Create a Transaction.",
+                "description": "Creates a Transaction. Only one Transaction can be posted at a time. For guidance on how to use this page, see the <a href=\"https://docs.orderful.com/docs/create-a-transaction#make-an-api-call-using-our-api-explorer\" target=\"_blank\">Create a Transaction guide</a>. Check the status field to determine if the transaction was successfully accepted for processing or failed.",
+                "parameters": [
+                    {
+                        "name": "orderful-api-version",
+                        "in": "header",
+                        "description": "Specifies the API version to use.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateTransactionBodyV4Dto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Transaction processing. Check the status field to determine if the transaction was successfully accepted for processing or failed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CreateTransactionResponseV4Dto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Transaction"
+                ],
+                "security": [
+                    {
+                        "API_KEY": []
+                    }
+                ]
+            }
+        },
+        "/transactions/{transactionId}/deliveries/{deliveryId}/accept": {
+            "post": {
+                "operationId": "TransactionController_handleDeliveryApproved",
+                "summary": "Accept a transaction delivery.",
+                "description": "Accepts the specified transaction delivery. This link is included when a Transaction is retrieved from a <a href=\"https://docs.orderful.com/reference/pollingcontroller_list\" target=\"_blank\">Inbox</a> or via an <a href=\"https://docs.orderful.com/docs/inbound-http\" target=\"_blank\">Inbound HTTP Communication Channel</a>. \n\nIf this Delivery is the most recent one associated with a Transaction, this will update the Transaction's `deliveryStatus` to `DELIVERED`.\n\nIf this Delivery is associated with one or more Transactions in a inbox, this will also remove the Transactions from that inbox.",
+                "parameters": [
+                    {
+                        "name": "transactionId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "deliveryId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "orderful-api-version",
+                        "in": "header",
+                        "description": "Specifies the API version to use.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApproveTransactionDeliveryRequestV4Dto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Transaction delivery marked as accepted."
+                    }
+                },
+                "tags": [
+                    "Transaction"
+                ],
+                "security": [
+                    {
+                        "API_KEY": []
+                    }
+                ]
+            }
+        },
+        "/transactions/{transactionId}/deliveries/{deliveryId}/fail": {
+            "post": {
+                "operationId": "TransactionController_handleFailDeliveryRequest",
+                "summary": "Fail a transaction delivery.",
+                "description": "Fails the specified transaction delivery. This link is included when a Transaction is retrieved from a <a href=\"https://docs.orderful.com/reference/pollingcontroller_list\" target=\"_blank\">Inbox</a> or via an <a href=\"https://docs.orderful.com/docs/inbound-http\" target=\"_blank\">Inbound HTTP Communication Channel</a>. \n\nIf this Delivery is the most recent one associated with a Transaction, this will update the Transaction's `deliveryStatus` to `FAILED`.\n\nIf this Delivery is associated with one or more Transactions in a inbox, this will also remove the Transactions from that inbox.",
+                "parameters": [
+                    {
+                        "name": "transactionId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "deliveryId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "orderful-api-version",
+                        "in": "header",
+                        "description": "Specifies the API version to use.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FailTransactionDeliveryRequestV4Dto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Transaction marked as failed."
+                    }
+                },
+                "tags": [
+                    "Transaction"
+                ],
+                "security": [
+                    {
+                        "API_KEY": []
+                    }
+                ]
+            }
+        },
+        "/transactions/{transactionId}/deliveries/{deliveryId}": {
+            "get": {
+                "operationId": "TransactionController_getDelivery",
+                "summary": "Get a Delivery.",
+                "description": "Returns the specified transaction delivery. Links to Delivery objects are available in Transactions retrieved from a <a href=\"https://docs.orderful.com/reference/pollingcontroller_list\" target=\"_blank\">Inbox</a> or via an <a href=\"https://docs.orderful.com/docs/inbound-http\" target=\"_blank\">Inbound HTTP Communication Channel</a>.",
+                "parameters": [
+                    {
+                        "name": "transactionId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "deliveryId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "orderful-api-version",
+                        "in": "header",
+                        "description": "Specifies the API version to use.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GetTransactionDeliveryResponseDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Transaction"
+                ],
+                "security": [
+                    {
+                        "API_KEY": []
+                    }
+                ]
+            }
+        },
+        "/inboxes/{inboxId}/transactions": {
+            "get": {
+                "operationId": "InboxController_list",
+                "summary": "Get Transactions from Inbox.",
+                "description": "Retrieves the Transactions from the specified Inbox.",
+                "parameters": [
+                    {
+                        "name": "inboxId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "description": "Value can be `1-100`. Default value is `30`. **Note:** Response size is limited to 200MB. We will return the maximum number of transactions possible without exceeding either the specified `limit` or the maximum response size.",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "orderful-api-version",
+                        "in": "header",
+                        "description": "Specifies the API version to use.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Transactions retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/InboxTransactionsResponseDto"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Inbox"
+                ],
+                "security": [
+                    {
+                        "API_KEY": []
+                    }
+                ]
+            }
+        }
+    },
+    "info": {
+        "title": "Orderful API",
+        "description": "The official Orderful API documentation.",
+        "version": "2.15.0",
+        "contact": {
+            "name": "Orderful",
+            "url": "https://orderful.com",
+            "email": "developers@orderful.com"
+        },
+        "termsOfService": "https://orderful.com/terms-and-conditions/"
+    },
+    "tags": [
+        {
+            "name": "Transaction"
+        },
+        {
+            "name": "Inbox"
+        }
+    ],
+    "servers": [
+        {
+            "url": "https://api.orderful.com"
+        }
+    ],
+    "components": {
+        "securitySchemes": {
+            "API_KEY": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "orderful-api-key"
+            }
+        },
+        "schemas": {
+            "CreateTransactionBodyV4Dto": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "enum": [
+                            "850_PURCHASE_ORDER",
+                            "855_PURCHASE_ORDER_ACKNOWLEDGMENT",
+                            "856_SHIP_NOTICE_MANIFEST",
+                            "810_INVOICE"
+                        ],
+                        "type": "string",
+                        "description": "The type of Transaction to be created. Please refer to our <a href=\"https://docs.orderful.com/reference/available-transaction-types\" target=\"_blank\">list of available Transaction Types</a>.",
+                        "example": "850_PURCHASE_ORDER"
+                    },
+                    "stream": {
+                        "enum": [
+                            "test",
+                            "live"
+                        ],
+                        "type": "string",
+                        "description": "Name of stream to create the transaction on.",
+                        "example": "test",
+                        "default": "test"
+                    },
+                    "message": {
+                        "type": "string",
+                        "format": "json",
+                        "default": "{}",
+                        "description": "Transaction document in the structure defined by the specified type."
+                    },
+                    "senderId": {
+                        "type": "string",
+                        "description": "Sender identifier."
+                    },
+                    "receiverId": {
+                        "type": "string",
+                        "description": "Receiver identifier."
+                    }
+                },
+                "required": [
+                    "type",
+                    "stream",
+                    "message",
+                    "senderId",
+                    "receiverId"
+                ]
+            },
+            "CreateTransactionResponseV4Dto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "example": "000000",
+                        "description": "Transaction id."
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "Status of the request.",
+                        "enum": [
+                            "FAILED",
+                            "ACCEPTED"
+                        ]
+                    },
+                    "detail": {
+                        "type": "string",
+                        "description": "Error detail message."
+                    },
+                    "validationErrors": {
+                        "description": "Validation errors.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ValidationErrorDto"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "detail"
+                ]
+            },
+            "ApproveTransactionDeliveryRequestV4Dto": {
+                "type": "object",
+                "properties": {
+                    "note": {
+                        "type": "string",
+                        "description": "Additional information about the approval."
+                    }
+                },
+                "required": [
+                    "note"
+                ]
+            },
+            "FailTransactionDeliveryRequestV4Dto": {
+                "type": "object",
+                "properties": {
+                    "note": {
+                        "type": "string",
+                        "description": "Additional information about the failure."
+                    }
+                },
+                "required": [
+                    "note"
+                ]
+            },
+            "GetTransactionDeliveryResponseDto": {
+                "type": "object",
+                "properties": {
+                    "deliveryId": {
+                        "type": "string",
+                        "description": "Delivery ID",
+                        "example": "1aadf1a68-abcd-4981-abcd-012345678901"
+                    },
+                    "transactionId": {
+                        "type": "number",
+                        "description": "Transaction ID",
+                        "example": "00000"
+                    },
+                    "href": {
+                        "type": "string",
+                        "description": "Delivery URL",
+                        "example": "https://api.orderful.com/transactions/00000/deliveries/1aadf1a68-abcd-4981-abcd-012345678901"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "Delivery status",
+                        "example": "CREATED",
+                        "enum": [
+                            "CREATED",
+                            "SENT",
+                            "FAILED",
+                            "DELIVERED"
+                        ]
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "description": "Datetime the delivery was created",
+                        "example": "2025-10-02T16:46:11.943Z"
+                    },
+                    "lastUpdatedAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "description": "Datetime the delivery was last updated",
+                        "example": "2025-10-02T16:46:11.943Z"
+                    },
+                    "note": {
+                        "type": "string",
+                        "description": "Delivery note",
+                        "example": "Transaction received by the ERP"
+                    },
+                    "approve": {
+                        "description": "Approve delivery",
+                        "example": {
+                            "href": "https://api.orderful.com/transactions/00000/deliveries/1aadf1a68-abcd-4981-abcd-012345678901/approve"
+                        },
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/HrefLink"
+                            }
+                        ]
+                    },
+                    "fail": {
+                        "description": "Fail delivery",
+                        "example": {
+                            "href": "https://api.orderful.com/transactions/00000/deliveries/1aadf1a68-abcd-4981-abcd-012345678901/fail"
+                        },
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/HrefLink"
+                            }
+                        ]
+                    },
+                    "sendSucceededAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "description": "Datetime the delivery was successfully sent",
+                        "example": "2025-10-02T16:46:11.943Z"
+                    },
+                    "sendFailedAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "description": "Datetime the delivery permanently failed to be sent",
+                        "example": "2025-10-02T16:46:11.943Z"
+                    },
+                    "lastConfirmedAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "description": "Datetime the delivery was failed or approved",
+                        "example": "2025-10-02T16:46:11.943Z"
+                    }
+                },
+                "required": [
+                    "deliveryId",
+                    "transactionId",
+                    "href",
+                    "status",
+                    "createdAt",
+                    "lastUpdatedAt",
+                    "note",
+                    "approve",
+                    "fail",
+                    "sendSucceededAt",
+                    "sendFailedAt",
+                    "lastConfirmedAt"
+                ]
+            },
+            "InboxTransactionsResponseDto": {
+                "type": "object",
+                "properties": {}
+            },
+            "ValidationErrorDto": {
+                "type": "object",
+                "properties": {
+                    "payloadPaths": {
+                        "description": "Path in the original payload where the error occurred.",
+                        "nullable": true,
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "errorMessage": {
+                        "type": "string",
+                        "description": "Error message describing the validation failure."
+                    },
+                    "outputPath": {
+                        "type": "string",
+                        "description": "Path in the output/transformed message where the error occurred."
+                    }
+                },
+                "required": [
+                    "payloadPaths",
+                    "errorMessage",
+                    "outputPath"
+                ]
+            },
+            "HrefLink": {
+                "type": "object",
+                "properties": {
+                    "href": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "href"
+                ]
+            }
+        }
+    }
+}

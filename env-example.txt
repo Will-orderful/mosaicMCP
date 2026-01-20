@@ -1,0 +1,3 @@
+MOSAIC_API_KEY=your_actual_api_key_here
+MOSAIC_API_BASE_URL=https://api.orderful.com
+MOSAIC_ORGANIZATION_ID=your_org_id_here

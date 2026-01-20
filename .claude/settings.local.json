@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nInitial commit: Mosaic MCP Server\n\nMCP server for Orderful''s Mosaic transaction APIs with EDI schema support.\n\nFeatures:\n- Transaction management \\(create, accept/fail deliveries\\)\n- V3 API support \\(relationships, transactions, labels\\)\n- Zod schemas for EDI 850, 855, 856, 810 documents\n- JSON/X12 format conversion\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")"
+    ]
+  }
+}

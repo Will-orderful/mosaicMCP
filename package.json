@@ -1,0 +1,36 @@
+{
+  "name": "mosaic-mcp-server",
+  "version": "1.0.0",
+  "description": "An MCP server for Orderful's Mosaic transaction APIs with Purchase Order schema understanding",
+  "main": "server.js",
+  "bin": {
+    "mosaic-mcp-server": "./server.js"
+  },
+  "files": [
+    "server.js",
+    "zod",
+    "referenceResources"
+  ],
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "mcp",
+    "ai",
+    "model-context-protocol",
+    "orderful",
+    "edi",
+    "purchase-order",
+    "transactions"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.2",
+    "axios": "^1.13.2",
+    "dotenv": "^17.2.3"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "purpose": "original",
+  "purchaseOrderType": "standalone", 
+  "purchaseOrderNumber": "PO-TEST-001",
+  "purchaseOrderDate": "2025-01-15",
+  "lineItems": [
+    {
+      "purchaseOrderLineId": "1",
+      "quantity": 100,
+      "unitCostPrice": "25.00",
+      "productIds": {
+        "buyerProductId": "WIDGET-001"
+      }
+    }
+  ]
+}

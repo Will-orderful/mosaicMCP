@@ -1,0 +1,2425 @@
+{
+    "openapi": "3.0.0",
+    "paths": {
+
+        "/v3/relationships": {
+            "get": {
+                "operationId": "RelationshipController_listV3",
+                "summary": "List Relationships",
+                "description": "Retrieves a paginated list of the Relationships for the current Organization.",
+                "parameters": [
+                    {
+                        "name": "autoSend",
+                        "required": false,
+                        "in": "query",
+                        "description": "Filter by the relationship auto-send configuration",
+                        "schema": {
+                            "enum": [
+                                "ENABLED",
+                                "DISABLED"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "description": "The number of items to return in the result set",
+                        "schema": {
+                            "maximum": 100,
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "prevCursor",
+                        "required": false,
+                        "in": "query",
+                        "description": "If results are <a href=\"https://docs.orderful.com/reference/pagination\" target=\"_blank\">paginated</a>, this will point to the previous set of results.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "nextCursor",
+                        "required": false,
+                        "in": "query",
+                        "description": "If results are <a href=\"https://docs.orderful.com/reference/pagination\" target=\"_blank\">paginated</a>, this will point to the next set of results.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListRelationshipsResponseV3Dto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Relationship"
+                ],
+                "security": [
+                    {
+                        "API_KEY": []
+                    }
+                ]
+            }
+        },
+        "/v3/organizations/me": {
+            "get": {
+                "operationId": "OrganizationV3Controller_getOwn",
+                "summary": "Get your Organization details",
+                "description": "Retrieves the Organization information for the current user.",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GetOrganizationMeResponseV3"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Organization"
+                ],
+                "security": [
+                    {
+                        "API_KEY": []
+                    }
+                ]
+            }
+        },
+        "/v3/convert": {
+            "post": {
+                "operationId": "ConversionController_convertData",
+                "summary": "Convert Data Between Formats",
+                "description": "This endpoint will convert JSON into X12, or X12 into JSON. Set the \"Content-Type\" header as the format you are sending, and the \"Accept\" header as the format you would like to receive back.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/edi-x12": {
+                            "schema": {
+                                "type": "string",
+                                "format": "blob"
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "Content-Type",
+                        "required": true,
+                        "in": "header",
+                        "schema": {
+                            "enum": [
+                                "application/edi-x12",
+                                "application/json"
+                            ],
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "Accept",
+                        "required": true,
+                        "in": "header",
+                        "schema": {
+                            "enum": [
+                                "application/edi-x12",
+                                "application/json"
+                            ],
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Conversion"
+                ],
+                "security": [
+                    {
+                        "API_KEY": []
+                    }
+                ]
+            }
+        },
+        "/v3/transactions": {
+            "get": {
+                "operationId": "TransactionControllerV3_list",
+                "summary": "List Transactions",
+                "description": "Returns an array of Transactions sorted in descending order by their creation date. A maximum of 100 Transactions will be returned at a time.",
+                "parameters": [
+                    {
+                        "name": "prevCursor",
+                        "required": false,
+                        "in": "query",
+                        "description": "If results are <a href=\"https://docs.orderful.com/reference/pagination\" target=\"_blank\">paginated</a>, this will point to the previous set of results.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "nextCursor",
+                        "required": false,
+                        "in": "query",
+                        "description": "If results are <a href=\"https://docs.orderful.com/reference/pagination\" target=\"_blank\">paginated</a>, this will point to the next set of results.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "createdAt",
+                        "required": false,
+                        "in": "query",
+                        "description": "The date and time that the Transactions were created on or before, in ISO-8601 format. This is used to <a href=\"https://docs.orderful.com/reference/filtering\" target=\"_blank\">filter results</a>.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "stream",
+                        "required": false,
+                        "in": "query",
+                        "description": "Indicates whether you want results from the Test and/or Live stream. ",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "TEST",
+                                    "LIVE"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "name": "businessNumber",
+                        "required": false,
+                        "in": "query",
+                        "description": "Indicates which business number(s) you would like to list Transactions from. You may indicate up to 5 business numbers.",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "name": "transactionType",
+                        "required": false,
+                        "in": "query",
+                        "description": "Indicates the Transaction Type(s) you would like to filter by. You may indicate up to 5 <a href=\"https://docs.orderful.com/reference/available-transaction-types\" target=\"_blank\">Transaction Types</a>.",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "name": "validationStatus",
+                        "required": false,
+                        "in": "query",
+                        "description": "The one or more validation status(es) you would like to filter by.",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "PROCESSING",
+                                    "VALID",
+                                    "INVALID"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "name": "deliveryStatus",
+                        "required": false,
+                        "in": "query",
+                        "description": "The one or more delivery status(es) you would like to filter by.",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "PENDING",
+                                    "SENT",
+                                    "DELIVERED",
+                                    "FAILED"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "name": "acknowledgmentStatus",
+                        "required": false,
+                        "in": "query",
+                        "description": "The one or more Acknowledgment status(es) you would like to filter by.",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": [
+                                    "NOT_ACKNOWLEDGED",
+                                    "ACCEPTED",
+                                    "REJECTED",
+                                    "OVERDUE",
+                                    "ACCEPTED_WITH_ERRORS"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "name": "senderIsaId",
+                        "required": false,
+                        "in": "query",
+                        "description": "The Sender ISA ID(s) that you would like to list Transactions from. You may indicate up to 5 Sender ISA IDs.",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "name": "receiverIsaId",
+                        "required": false,
+                        "in": "query",
+                        "description": "The Receiver ISA ID(s) that you would like to list Transactions from. You may indicate up to 5 Receiver ISA IDs.",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "name": "referenceIdentifier",
+                        "required": false,
+                        "in": "query",
+                        "description": "Reference Identifier Value you would like to filter by",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "senderInterchangeReferenceIdentifier",
+                        "required": false,
+                        "in": "query",
+                        "description": "Sender's Interchange Reference Identifier Value you would like to filter by",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "senderGroupReferenceIdentifier",
+                        "required": false,
+                        "in": "query",
+                        "description": "Sender's (Functional) Group Reference Identifier Value you would like to filter by",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "senderTransactionReferenceIdentifier",
+                        "required": false,
+                        "in": "query",
+                        "description": "Sender's Transaction Reference Identifier Value you would like to filter by",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "receiverInterchangeReferenceIdentifier",
+                        "required": false,
+                        "in": "query",
+                        "description": "Receiver's Interchange Reference Identifier Value you would like to filter by",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "receiverGroupReferenceIdentifier",
+                        "required": false,
+                        "in": "query",
+                        "description": "Receiver's (Functional) Group Reference Identifier Value you would like to filter by",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "receiverTransactionReferenceIdentifier",
+                        "required": false,
+                        "in": "query",
+                        "description": "Receiver's Transaction Reference Identifier Value you would like to filter by",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ListTransactionsResponseV3Dto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Transaction"
+                ],
+                "security": [
+                    {
+                        "API_KEY": []
+                    }
+                ]
+            }
+        },
+        "/v3/transactions/{transactionId}": {
+            "get": {
+                "operationId": "TransactionControllerV3_getById",
+                "summary": "Get a Transaction",
+                "description": "Returns the specified Transaction.",
+                "parameters": [
+                    {
+                        "name": "transactionId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "expand",
+                        "required": false,
+                        "in": "query",
+                        "description": "This optional parameter will embed the specified object into the return payload.",
+                        "schema": {
+                            "enum": [
+                                "message"
+                            ],
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TransactionV3Dto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Transaction"
+                ],
+                "security": [
+                    {
+                        "API_KEY": []
+                    }
+                ]
+            }
+        },
+        "/v3/transactions/{transactionId}/message": {
+            "get": {
+                "operationId": "TransactionControllerV3_getMessage",
+                "summary": "Get a Transaction Message",
+                "description": "Returns the specified Transaction's message.",
+                "parameters": [
+                    {
+                        "name": "transactionId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TransactionMessageWithContentV3Dto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Transaction"
+                ],
+                "security": [
+                    {
+                        "API_KEY": []
+                    }
+                ]
+            }
+        },
+        "/v3/labels": {
+            "post": {
+                "operationId": "LabelController_generate",
+                "summary": "Generate label",
+                "description": "Generates a PDF file to be used for label printing. For more information, see the <a href=\"https://docs.orderful.com/docs/generate-shipping-label\" target=\"_blank\">Create a Label guide</a>.",
+                "parameters": [
+                    {
+                        "name": "skipValidation",
+                        "required": false,
+                        "in": "query",
+                        "description": "Skip validation",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "format",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "enum": [
+                                "zpl",
+                                "pdf"
+                            ],
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/GenerateLabelRequestBodyDto",
+                                        "title": "Single Label Option"
+                                    },
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/GenerateLabelRequestBodyDto"
+                                        },
+                                        "title": "Batch Label Option"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "type": "string",
+                                            "description": "ZPL label",
+                                            "title": "ZPL"
+                                        },
+                                        {
+                                            "type": "string",
+                                            "format": "binary",
+                                            "description": "PDF label",
+                                            "title": "PDF"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "Label"
+                ],
+                "security": [
+                    {
+                        "API_KEY": []
+                    }
+                ]
+            }
+        }
+    },
+    "info": {
+        "title": "Orderful API",
+        "description": "The official Orderful API documentation.",
+        "version": "3.0",
+        "contact": {
+            "name": "Orderful",
+            "url": "https://orderful.com",
+            "email": "developers@orderful.com"
+        },
+        "termsOfService": "https://orderful.com/terms-and-conditions/"
+    },
+    "tags": [
+        {
+            "name": "Poller"
+        },
+        {
+            "name": "Relationship"
+        },
+        {
+            "name": "Organization"
+        },
+        {
+            "name": "Conversion"
+        },
+        {
+            "name": "Transaction"
+        },
+        {
+            "name": "Attachment"
+        },
+        {
+            "name": "Delivery"
+        },
+        {
+            "name": "Label"
+        }
+    ],
+    "servers": [
+        {
+            "url": "https://api.orderful.com"
+        }
+    ],
+    "components": {
+        "securitySchemes": {
+            "API_KEY": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "orderful-api-key"
+            }
+        },
+        "schemas": {
+            "PollingDeliveryResponseDto": {
+                "type": "object",
+                "properties": {
+                    "delivery": {
+                        "type": "object"
+                    }
+                }
+            },
+            "ConfirmDeliveryItems": {
+                "type": "object",
+                "properties": {
+                    "resourceIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    }
+                },
+                "required": [
+                    "resourceIds"
+                ]
+            },
+            "ConfirmDeliveryResponse": {
+                "type": "object",
+                "properties": {
+                    "confirmedTransactions": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "confirmedTransactions"
+                ]
+            },
+            "ListRelationshipsResponseV3Dto": {
+                "type": "object",
+                "properties": {
+                    "metadata": {
+                        "description": "metadata",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ListRelationshipsResponseV3MetadataDto"
+                            }
+                        ]
+                    },
+                    "data": {
+                        "description": "list of relationships",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RelationshipResponseV3Dto"
+                        }
+                    }
+                },
+                "required": [
+                    "metadata",
+                    "data"
+                ]
+            },
+            "GetOrganizationMeResponseV3": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Unique organization identifier",
+                        "example": "123"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Organization name",
+                        "example": "Orderful"
+                    },
+                    "ediAccounts": {
+                        "description": "EDI accounts belonging to the organization",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/GetOrganizationMeEdiAccount"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "ediAccounts"
+                ]
+            },
+            "CreateTransactionBodyV3": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "description": "Information about the type of Transaction to be created.",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/CreateTransactionBodyTypeV3Dto"
+                            }
+                        ]
+                    },
+                    "stream": {
+                        "enum": [
+                            "TEST",
+                            "LIVE"
+                        ],
+                        "type": "string",
+                        "description": "Name of stream to create the transaction on.",
+                        "default": "TEST"
+                    },
+                    "message": {
+                        "type": "string",
+                        "format": "json",
+                        "description": "Transaction document in the structure defined by the specified type."
+                    },
+                    "sender": {
+                        "$ref": "#/components/schemas/CreateTransactionBodyIdentityV3Dto"
+                    },
+                    "receiver": {
+                        "$ref": "#/components/schemas/CreateTransactionBodyIdentityV3Dto"
+                    },
+                    "summary": {
+                        "type": "object"
+                    }
+                },
+                "required": [
+                    "type",
+                    "stream",
+                    "sender",
+                    "receiver"
+                ]
+            },
+            "CreateTransactionResponseV3": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id"
+                ]
+            },
+            "ListTransactionsResponseV3Dto": {
+                "type": "object",
+                "properties": {
+                    "metadata": {
+                        "description": "metadata",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ListTransactionsResponseV3MetadataDto"
+                            }
+                        ]
+                    },
+                    "data": {
+                        "description": "list of transactions",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TransactionV3Dto"
+                        }
+                    }
+                },
+                "required": [
+                    "metadata",
+                    "data"
+                ]
+            },
+            "TransactionV3Dto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "example": "000000"
+                    },
+                    "href": {
+                        "type": "string",
+                        "example": "https://api.orderful.com/v3/transactions/000000"
+                    },
+                    "version": {
+                        "type": "string",
+                        "enum": [
+                            "v3"
+                        ],
+                        "example": "v3"
+                    },
+                    "sender": {
+                        "example": {
+                            "isaId": "ISA_ID_SENDER",
+                            "isaIdQualifier": "ZZ",
+                            "testIsaId": "ISA_ID_SENDER_TEST",
+                            "testIsaIdQualifier": "ZZ",
+                            "name": ""
+                        },
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TransactionIdentityV3Dto"
+                            }
+                        ]
+                    },
+                    "receiver": {
+                        "example": {
+                            "isaId": "ISA_ID_RECEIVER",
+                            "isaIdQualifier": "ZZ",
+                            "testIsaId": "ISA_ID_RECEIVER_TEST",
+                            "testIsaIdQualifier": "ZZ",
+                            "name": ""
+                        },
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TransactionIdentityV3Dto"
+                            }
+                        ]
+                    },
+                    "type": {
+                        "example": {
+                            "name": "990_RESPONSE_TO_A_LOAD_TENDER"
+                        },
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TransactionTypeV3Dto"
+                            }
+                        ]
+                    },
+                    "stream": {
+                        "enum": [
+                            "TEST",
+                            "LIVE"
+                        ],
+                        "type": "string",
+                        "example": "TEST"
+                    },
+                    "businessNumber": {
+                        "type": "string",
+                        "example": "BUSINESS_NUMBER"
+                    },
+                    "referenceIdentifiers": {
+                        "example": [
+                            {
+                                "value": "000000001",
+                                "type": "INTERCHANGE",
+                                "owner": "SENDER"
+                            },
+                            {
+                                "value": "1",
+                                "type": "GROUP",
+                                "owner": "SENDER"
+                            },
+                            {
+                                "value": "0001",
+                                "type": "TRANSACTION",
+                                "owner": "SENDER"
+                            }
+                        ],
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TransactionReferenceIdentifierV3Dto"
+                        }
+                    },
+                    "message": {
+                        "type": "object",
+                        "example": {
+                            "href": "https://api.orderful.com/v3/transactions/000000/message"
+                        }
+                    },
+                    "validationStatus": {
+                        "enum": [
+                            "PROCESSING",
+                            "VALID",
+                            "INVALID"
+                        ],
+                        "type": "string",
+                        "example": "VALID"
+                    },
+                    "deliveryStatus": {
+                        "enum": [
+                            "PENDING",
+                            "SENT",
+                            "DELIVERED",
+                            "FAILED"
+                        ],
+                        "type": "string",
+                        "example": "DELIVERED"
+                    },
+                    "acknowledgmentStatus": {
+                        "enum": [
+                            "NOT_ACKNOWLEDGED",
+                            "ACCEPTED",
+                            "REJECTED",
+                            "OVERDUE",
+                            "ACCEPTED_WITH_ERRORS"
+                        ],
+                        "type": "string",
+                        "example": "ACCEPTED"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "example": "2025-12-24T14:01:23.613Z"
+                    },
+                    "lastUpdatedAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "example": "2025-12-24T14:01:23.613Z"
+                    },
+                    "acknowledgment": {
+                        "example": {
+                            "href": "https://api.orderful.com/v3/transactions/000000/acknowledgment"
+                        },
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TransactionAcknowledgmentRefV3Dto"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "href",
+                    "version",
+                    "sender",
+                    "receiver",
+                    "type",
+                    "stream",
+                    "businessNumber",
+                    "referenceIdentifiers",
+                    "message",
+                    "validationStatus",
+                    "deliveryStatus",
+                    "acknowledgmentStatus",
+                    "createdAt",
+                    "lastUpdatedAt",
+                    "acknowledgment"
+                ]
+            },
+            "TransactionMessageWithContentV3Dto": {
+                "type": "object",
+                "properties": {
+                    "href": {
+                        "type": "string",
+                        "example": "https://api.orderful.com/v3/transactions/000000/message"
+                    },
+                    "transactionSets": {
+                        "example": [
+                            {
+                                "beginningSegmentForBookingOrPickupDelivery": [
+                                    {
+                                        "standardCarrierAlphaCode": "SCAC",
+                                        "shipmentIdentificationNumber": "SC123456-6A",
+                                        "date": "20211006",
+                                        "reservationActionCode": "A"
+                                    }
+                                ],
+                                "businessInstructionsAndReferenceNumber": [
+                                    {
+                                        "referenceIdentification": "2132532",
+                                        "referenceIdentificationQualifier": "CN"
+                                    }
+                                ]
+                            }
+                        ],
+                        "type": "array",
+                        "items": {
+                            "type": "object"
+                        }
+                    }
+                },
+                "required": [
+                    "href",
+                    "transactionSets"
+                ]
+            },
+            "BatchConfirmDeliveryBody": {
+                "type": "object",
+                "properties": {
+                    "transactionId": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "deliveryStatus": {
+                        "type": "string",
+                        "enum": [
+                            "DELIVERED",
+                            "FAILED"
+                        ]
+                    },
+                    "note": {
+                        "type": "string",
+                        "maxLength": 240,
+                        "description": "Note will be added to the audit trail."
+                    }
+                },
+                "required": [
+                    "transactionId",
+                    "deliveryStatus"
+                ]
+            },
+            "SetTransactionAcknowledgmentRequestDto": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "description": "Status of the acknowledgment",
+                        "enum": [
+                            "REJECTED",
+                            "ACCEPTED"
+                        ]
+                    },
+                    "errors": {
+                        "description": "Error messages",
+                        "example": [
+                            {
+                                "path": "/message",
+                                "code": "00",
+                                "message": "This is a top-level error message for JSON transaction"
+                            }
+                        ],
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TransactionErrorMessageV3Dto"
+                        }
+                    }
+                },
+                "required": [
+                    "status"
+                ]
+            },
+            "GetTransactionAcknowledgmentResponseV3Dto": {
+                "type": "object",
+                "properties": {
+                    "href": {
+                        "type": "string",
+                        "description": "Acknowledgment url",
+                        "example": "https://api.orderful.com/v3/transactions/000000/acknowledgment"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "description": "Acknowledgment createdAt timestamp",
+                        "example": "2025-12-24T14:01:23.615Z"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "Acknowledgment status"
+                    },
+                    "transaction": {
+                        "description": "Transaction reference",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TransactionRefV3Dto"
+                            }
+                        ]
+                    },
+                    "transactionId": {
+                        "type": "string",
+                        "description": "Transaction ID",
+                        "example": "123"
+                    },
+                    "errors": {
+                        "description": "Error messages",
+                        "example": [
+                            {
+                                "path": "/message",
+                                "code": "00",
+                                "message": "Message to show additional information on the error that occurred"
+                            }
+                        ],
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TransactionErrorMessageV3Dto"
+                        }
+                    }
+                },
+                "required": [
+                    "href",
+                    "createdAt",
+                    "status",
+                    "transaction",
+                    "transactionId"
+                ]
+            },
+            "GetAttachmentResponseV3": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Unique attachment identifier",
+                        "example": "1298319261"
+                    },
+                    "format": {
+                        "enum": [
+                            "x12",
+                            "json",
+                            "xml",
+                            "txt",
+                            "edifact"
+                        ],
+                        "type": "string",
+                        "description": "Format of the attachment",
+                        "example": "x12"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Free text description",
+                        "example": "Received 997"
+                    },
+                    "content": {
+                        "type": "string",
+                        "description": "URL of the attachment content",
+                        "example": "https://api.orderful.com/v3/attachment/123/content"
+                    },
+                    "sizeInBytes": {
+                        "type": "number",
+                        "description": "Size, in bytes, of content",
+                        "example": 132
+                    }
+                },
+                "required": [
+                    "id",
+                    "format",
+                    "description",
+                    "content",
+                    "sizeInBytes"
+                ]
+            },
+            "ApproveDeliveryRequestDto": {
+                "type": "object",
+                "properties": {
+                    "note": {
+                        "type": "string"
+                    }
+                }
+            },
+            "FailDeliveryRequestDto": {
+                "type": "object",
+                "properties": {
+                    "note": {
+                        "type": "string"
+                    }
+                }
+            },
+            "GetDeliveryResponseDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "Delivery ID",
+                        "example": "1aadf1a68-abcd-4981-abcd-012345678901"
+                    },
+                    "href": {
+                        "type": "string",
+                        "description": "Delivery URL",
+                        "example": "https://api.orderful.com/v3/deliveries/1aadf1a68-abcd-4981-abcd-012345678901"
+                    },
+                    "status": {
+                        "enum": [
+                            "CREATED",
+                            "SENT",
+                            "FAILED",
+                            "DELIVERED"
+                        ],
+                        "type": "string",
+                        "description": "Delivery status",
+                        "example": "CREATED"
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "description": "Datetime the delivery was created",
+                        "example": "2025-12-24T14:01:25.231Z"
+                    },
+                    "lastUpdatedAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "description": "Datetime the delivery was last updated",
+                        "example": "2025-12-24T14:01:25.231Z"
+                    },
+                    "note": {
+                        "type": "string",
+                        "description": "Delivery note",
+                        "example": "Transaction received by the ERP"
+                    },
+                    "approve": {
+                        "description": "Approve delivery",
+                        "example": {
+                            "href": "https://api.orderful.com/v3/deliveries/1aadf1a68-abcd-4981-abcd-012345678901/approve"
+                        },
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/HrefLink"
+                            }
+                        ]
+                    },
+                    "fail": {
+                        "description": "Fail delivery",
+                        "example": {
+                            "href": "https://api.orderful.com/v3/deliveries/1aadf1a68-abcd-4981-abcd-012345678901/fail"
+                        },
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/HrefLink"
+                            }
+                        ]
+                    },
+                    "sendSucceededAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "description": "Datetime the delivery was successfully sent",
+                        "example": "2025-12-24T14:01:25.231Z"
+                    },
+                    "sendFailedAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "description": "Datetime the delivery permanently failed to be sent",
+                        "example": "2025-12-24T14:01:25.231Z"
+                    },
+                    "lastConfirmedAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "description": "Datetime the delivery was failed or approved",
+                        "example": "2025-12-24T14:01:25.231Z"
+                    }
+                },
+                "required": [
+                    "id",
+                    "href",
+                    "status",
+                    "createdAt",
+                    "lastUpdatedAt"
+                ]
+            },
+            "GenerateLabelRequestBodyDto": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "Company to generate a label for",
+                        "enum": [
+                            "ACADEMY_SPORTS_ANY_MIXED",
+                            "ACADEMY_SPORTS_ANY_SINGLE",
+                            "ACE_HARDWARE_CARTON",
+                            "ACE_HARDWARE_PALLET",
+                            "ALBERTSONS_SAFEWAY_CARTON_MIXED",
+                            "ALBERTSONS_SAFEWAY_CARTON_SINGLE",
+                            "AMERICAN_FREIGHT_FURNITURE_AND_MATTRESS_CARTON_MULTI",
+                            "AMERICAN_FREIGHT_FURNITURE_AND_MATTRESS_CARTON_SINGLE",
+                            "AMERICAN_FREIGHT_FURNITURE_AND_MATTRESS_PALLET_MULTI",
+                            "AMERICAN_FREIGHT_FURNITURE_AND_MATTRESS_PALLET_SINGLE",
+                            "ARMY_AND_AIR_FORCE_EXCHANGE_SERVICE",
+                            "BARNES_AND_NOBLE",
+                            "BARNES_AND_NOBLE_CARTON_PRODUCT",
+                            "BASS_PRO_CARTON",
+                            "BASS_PRO_CARTON_MIXED",
+                            "BELK",
+                            "BEST_BUY",
+                            "BIG_5_ANY_MIXED",
+                            "BIG_5_ANY_SINGLE",
+                            "BIG_LOTS_CARTON_SINGLE",
+                            "BIG_LOTS_PALLET_SINGLE",
+                            "BLOOMINGDALES",
+                            "BOSCOVS_CARTON_MIXED",
+                            "BOSCOVS_CARTON_SINGLE",
+                            "BUCEES_CARTON_MULTI",
+                            "BUCEES_CARTON_SINGLE",
+                            "BUCEES_PALLET_MULTI",
+                            "BUCEES_PALLET_SINGLE",
+                            "BUCKLE_CARTON_SINGLE",
+                            "BURLINGTON_COAT_FACTORY",
+                            "CABELAS_CANADA_CARTON_MIXED",
+                            "CABELAS_CANADA_CARTON_SINGLE",
+                            "CABELAS_CANADA_PALLET_MULTI",
+                            "CABELAS_CANADA_PALLET_SINGLE",
+                            "CAMPING_WORLD_FREIGHT_PALLET_SINGLE",
+                            "CAMPING_WORLD_SMALL_PARCEL_CARTON_SINGLE",
+                            "CANADIAN_TIRE_CORPORATION",
+                            "CENCORA_SUPPLIER_PALLET_ANY",
+                            "CHENEY_BROTHERS_ANY_MIXED",
+                            "CHENEY_BROTHERS_ANY_SINGLE",
+                            "CHEWY_MIXED_CARTON",
+                            "CHEWY_SINGLE_CARTON",
+                            "CHEWY_SPS_CARTON_MULTI",
+                            "CHEWY_SPS_CARTON_SINGLE",
+                            "COREMARK_ANY_MIXED",
+                            "COREMARK_ANY_SINGLE",
+                            "CORNERSTONE_BRANDS_INC_CARTON_SINGLE",
+                            "COSTCO",
+                            "COSTCO_CANADA_PALLET_MIXED",
+                            "COSTCO_CANADA_PALLET_SINGLE",
+                            "COSTCO_CARTON_MIXED",
+                            "COSTCO_CARTON_SINGLE",
+                            "CRATE_AND_BARREL_CARTON_SINGLE",
+                            "CURACAO_MULTI_CARTON",
+                            "CURACAO_SINGLE_CARTON",
+                            "CVS_DOMESTIC_MIXED_CARTON",
+                            "CVS_DOMESTIC_PALLET",
+                            "CVS_DOMESTIC_SINGLE_CARTON",
+                            "DICKS_SPORTING_GOODS_BULK_PURCHASE_ORDER",
+                            "DICKS_SPORTING_GOODS_DIRECT_TO_STORE_ORDER_MIXED",
+                            "DICKS_SPORTING_GOODS_DIRECT_TO_STORE_ORDER_SINGLE",
+                            "DICKS_SPORTING_GOODS_MARK_FOR_STORE_ORDER_MIXED",
+                            "DICKS_SPORTING_GOODS_MARK_FOR_STORE_ORDER_SINGLE",
+                            "DILLARDS_DIRECT_TO_DC_CARTON_ANY",
+                            "DOT_FOODS",
+                            "DOT_FOODS_MIXED",
+                            "E2E_Test_Template",
+                            "EVEREVE_MIXED_ANY",
+                            "EVEREVE_SINGLE_ANY",
+                            "EVO_ANY_MIXED",
+                            "EVO_ANY_SINGLE",
+                            "FAIRFAX_SPORTING_LIFE_CARTON_MULTI",
+                            "FAIRFAX_SPORTING_LIFE_CARTON_SINGLE",
+                            "FAMILY_FARM_&_HOME_CARTON_MULTI",
+                            "FAMILY_FARM_&_HOME_CARTON_SINGLE",
+                            "FAMILY_FARM_&_HOME_PALLET_MULTI",
+                            "FAMILY_FARM_&_HOME_PALLET_SINGLE",
+                            "FANATICS_CARTON_SINGLE",
+                            "FARMERS_HOME_FURNITURE_MULTI_CARTON",
+                            "FARMERS_HOME_FURNITURE_SINGLE_CARTON",
+                            "FASTENAL_CARTON",
+                            "FASTENAL_PALLET",
+                            "FERGUSON_ANY_MIXED",
+                            "FERGUSON_ANY_SINGLE",
+                            "FISHER_SCIENTIFIC",
+                            "FISHER_SCIENTIFIC_ANY_MIXED",
+                            "FISHER_SCIENTIFIC_ANY_SINGLE",
+                            "FISHER_SCIENTIFIC_NON_EDI",
+                            "FIVE_BELOW_CARTON_MULTI",
+                            "FIVE_BELOW_CARTON_SINGLE",
+                            "FLEET_FARM_ANY_SINGLE",
+                            "FLEET_FARM_PREMARK_CARTON_SINGLE",
+                            "FLEET_FARM_PREMARK_PALLET_SINGLE",
+                            "FOOT_LOCKER_EASTBAY_SHIPMENTS_ONLY_CARTON_SINGLE",
+                            "FOOT_LOCKER_MARK_FOR_ANY",
+                            "FOOT_LOCKER_UCC_128_CARTON_SINGLE",
+                            "FRED_MEYER_CARTON",
+                            "FRED_MEYER_NON_SSCC",
+                            "FULLSCRIPT_CARTON_MIXED",
+                            "FULLSCRIPT_SINGLE_ANY",
+                            "GENERIC_SSCC_CARTON",
+                            "GENERIC_SSCC_CARTON_MIXED",
+                            "GENERIC_SSCC_PALLET",
+                            "GNC_MULTI_CARTON",
+                            "GNC_SINGLE_CARTON",
+                            "GOLF_TOWN_CARTON_MIXED",
+                            "GOLF_TOWN_CARTON_SINGLE",
+                            "GORDON_FOOD_SERVICE_CARTON_MULTI",
+                            "GORDON_FOOD_SERVICE_CARTON_SINGLE",
+                            "HARBOR_FOODSERVICE_CARTON_MULTI",
+                            "HARBOR_FOODSERVICE_CARTON_SINGLE",
+                            "HARBOR_FOODSERVICE_PALLET_MULTI",
+                            "HARBOR_FOODSERVICE_PALLET_SINGLE",
+                            "HARBOR_WHOLESALE_CARTON_MIXED",
+                            "HARBOR_WHOLESALE_CARTON_SINGLE",
+                            "HARBOR_WHOLESALE_PALLET_MIXED",
+                            "HARBOR_WHOLESALE_PALLET_SINGLE",
+                            "HAVERTY_FURNITURE_COMPANIES_CARTON_MULTI",
+                            "HAVERTY_FURNITURE_COMPANIES_CARTON_SINGLE",
+                            "HEB_MIXED",
+                            "HEB_STANDARD",
+                            "HEB_STANDARD_CARTON",
+                            "HOME_DEPOT_CANADA",
+                            "IHERB_CARTON_SINGLE",
+                            "INDIGO_CARTON",
+                            "JOANN",
+                            "KEHE_MIXED_CARTON",
+                            "KEHE_SINGLE_CARTON",
+                            "KEYSTONE_CARTON_MIXED",
+                            "KEYSTONE_CARTON_SINGLE",
+                            "KEYSTONE_PALLET_ANY",
+                            "K&G_FASHION_CARTON_SINGLE",
+                            "KOHLS_BULK_ORDER",
+                            "KOHLS_PACK_BY_STORE",
+                            "KROGER_NON_SSCC",
+                            "LESLIE_POOLMART_CARTON_MULTI",
+                            "LESLIE_POOLMART_CARTON_SINGLE",
+                            "LIDL_STANDARD_WEIGHT_PALLET_SINGLE",
+                            "LIDS_CARTON_SINGLE",
+                            "LIPARI_FOODS_CARTON_MULTI",
+                            "LIPARI_FOODS_CARTON_SINGLE",
+                            "LIPARI_FOODS_PALLET_MULTI",
+                            "LIPARI_FOODS_PALLET_SINGLE",
+                            "LIPPERT_CARTON_MULTI",
+                            "LIPPERT_CARTON_SINGLE",
+                            "LIPPERT_PALLET_MULTI",
+                            "LIPPERT_PALLET_SINGLE",
+                            "LOBLAWS_COMPANIES_LIMITED_CARTON_MULTI",
+                            "LOBLAWS_COMPANIES_LIMITED_CARTON_SINGLE",
+                            "LOBLAWS_STORE_READY_PALLETS_ANY",
+                            "LOBLAWS_WAREHOUSE_DELIVERIES_PALLET_ANY",
+                            "LOWES_CROSSDOCK_ANY",
+                            "LOWES_STANDARD_ANY",
+                            "MACYS",
+                            "MARINE_CORPS_EXCHANGE",
+                            "MARINE_CORPS_EXCHANGE_CARTON_MULTI",
+                            "MARINE_CORPS_EXCHANGE_CARTON_SINGLE",
+                            "MAST_GENERAL_STORE_CARTON_MULTI",
+                            "MAST_GENERAL_STORE_CARTON_SINGLE",
+                            "MAST_GENERAL_STORE_PALLET_MULTI",
+                            "MAST_GENERAL_STORE_PALLET_SINGLE",
+                            "MCKESSON_CANADA_CARTON_SINGLE",
+                            "MCKESSON_CANADA_PALLET_SINGLE",
+                            "MCKESSON_MED_SURG_CARTON_MULTI",
+                            "MCKESSON_MED_SURG_CARTON_SINGLE",
+                            "MCKESSON_MED_SURG_PALLET_MULTI",
+                            "MCKESSON_MED_SURG_PALLET_SINGLE",
+                            "MEC_MOUNTAIN_EQUIPMENT_COMPANY_CARTON_MULTI",
+                            "MEC_MOUNTAIN_EQUIPMENT_COMPANY_CARTON_SINGLE",
+                            "MEIJER_CARTON_SINGLE",
+                            "MERCHANT_DISTRIBUTORS_PALLET_MULTI",
+                            "MERCHANTS_DISTRIBUTORS_CARTON_MULTI",
+                            "MERCHANTS_DISTRIBUTORS_CARTON_SINGLE",
+                            "MERCHANTS_DISTRIBUTORS_PALLET_SINGLE",
+                            "MidwayUSA_CARTON_SINGLE",
+                            "MOUNTAIN_HIGH_OUTFITTERS_MIXED_ANY",
+                            "MOUNTAIN_HIGH_OUTFITTERS_SINGLE_ANY",
+                            "MURDOCHS_RANCH_AND_HOME_SUPPLY_CARTON_MULTI",
+                            "MURDOCHS_RANCH_AND_HOME_SUPPLY_CARTON_SINGLE",
+                            "NATURAL_GROCERS_CARTON_MULTI",
+                            "NATURAL_GROCERS_CARTON_SINGLE",
+                            "NATURAL_GROCERS_PALLET_MULTI",
+                            "NATURAL_GROCERS_PALLET_SINGLE",
+                            "NAVY_EXCHANGE_SERVICE_COMMAND",
+                            "NEIMAN_MARCUS",
+                            "NICHOLAS_AND_COMPANY_FREIGHT_CARTON_MULTI",
+                            "NICHOLAS_AND_COMPANY_FREIGHT_CARTON_SINGLE",
+                            "NICHOLAS_AND_COMPANY_FREIGHT_PALLET_MULTI",
+                            "NICHOLAS_AND_COMPANY_FREIGHT_PALLET_SINGLE",
+                            "NORDSTROM",
+                            "NORTH_STATE_GROCERY_INC_CARTON_MULTI",
+                            "NORTH_STATE_GROCERY_INC_CARTON_SINGLE",
+                            "OCEAN_STATE_CARTON_MIXED",
+                            "OCEAN_STATE_CARTON_SINGLE",
+                            "OFFICE_DEPOT_VEYER_CARTON_MIXED",
+                            "OFFICE_DEPOT_VEYER_CARTON_SINGLE",
+                            "OFFICE_DEPOT_VEYER_PALLET_MIXED",
+                            "OFFICE_DEPOT_VEYER_PALLET_SINGLE",
+                            "OLLIES_BARGAIN_OUTLET_CARTON_MULTI",
+                            "OLLIES_BARGAIN_OUTLET_CARTON_SINGLE",
+                            "OLLIES_BARGAIN_OUTLET_PALLET_MULTI",
+                            "OLLIES_BARGAIN_OUTLET_PALLET_SINGLE",
+                            "ORGILL_CARTON_MULTI",
+                            "ORGILL_CARTON_SINGLE",
+                            "ORGILL_PALLET_MULTI",
+                            "ORGILL_PALLET_SINGLE",
+                            "ORVIS",
+                            "PACSUN_CARTON_SINGLE",
+                            "PATTISON_GROUP_CARTON_MIXED",
+                            "PATTISON_GROUP_CARTON_SINGLE",
+                            "PATTISON_GROUP_PALLET_MIXED",
+                            "PATTISON_GROUP_PALLET_SINGLE",
+                            "PELTZ_SHOES_CARTON_MULTI",
+                            "PELTZ_SHOES_CARTON_SINGLE",
+                            "PETCO_CARTON_MIXED",
+                            "PETCO_CARTON_SINGLE",
+                            "PETCO_PALLET_MIXED",
+                            "PETCO_PALLET_SINGLE",
+                            "PETRA_INDUSTRIES_CARTON_SINGLE",
+                            "PETRA_INDUSTRIES_PALLET_MULTI",
+                            "PETRA_INDUSTRIES_PALLET_SINGLE",
+                            "PETSMART_US_AND_CANADA_CARTON_SINGLE",
+                            "PETSMART_US_AND_CANADA_PALLET_SINGLE",
+                            "PFG_CARTON_MIXED",
+                            "PFG_CARTON_SINGLE",
+                            "PFG_CUSTOMIZED_ANY_MIXED",
+                            "PFG_CUSTOMIZED_ANY_SINGLE",
+                            "PFG_PALLET_MIXED",
+                            "PFG_PALLET_SINGLE",
+                            "PGA_TOUR_ANY_MIXED",
+                            "PGA_TOUR_ANY_SINGLE",
+                            "PRICESMART_MULTI_SKU",
+                            "PRICESMART_SINGLE_SKU",
+                            "RALLY_HOUSE_CARTON_MIXED",
+                            "RALLY_HOUSE_CARTON_SINGLE",
+                            "REI_BULK_ORDER_MIXED",
+                            "REI_BULK_ORDER_SINGLE",
+                            "REXEL_MIXED_CARTON",
+                            "REXEL_SINGLE_CARTON",
+                            "RITE_AID_CARTON_MULTI",
+                            "RITE_AID_CARTON_SINGLE",
+                            "RITE_AID_PALLET_MULTI",
+                            "RITE_AID_PALLET_SINGLE",
+                            "ROAD_RUNNER_SPORTS_CARTON_MULTI",
+                            "ROAD_RUNNER_SPORTS_CARTON_SINGLE",
+                            "RSR_GROUP_CARTON_MULTI",
+                            "RSR_GROUP_CARTON_SINGLE",
+                            "RSR_GROUP_PALLET_MULTI",
+                            "RSR_GROUP_PALLET_SINGLE",
+                            "SAIL_CARTON_MULTI",
+                            "SAIL_CARTON_SINGLE",
+                            "SAIL_PALLET_MULTI",
+                            "SAIL_PALLET_SINGLE",
+                            "SAKS_FIFTH_AVENUE",
+                            "SCHEELS_MIXED_CARTON",
+                            "SCHEELS_SINGLE_CARTON",
+                            "SCHOOL_SPECIALTY_DIRECT_SHIP_CARTON_MIXED",
+                            "SCHOOL_SPECIALTY_DIRECT_SHIP_CARTON_SINGLE",
+                            "SCHOOL_SPECIALTY_WAREHOUSE_CARTON_MIXED",
+                            "SCHOOL_SPECIALTY_WAREHOUSE_CARTON_SINGLE",
+                            "SEPHORA",
+                            "SHAMROCK_FOODS_CARTON_MULTI",
+                            "SHAMROCK_FOODS_CARTON_SINGLE",
+                            "SHIPMONK_CARTON_SINGLE",
+                            "SPORTING_LIFE_BULK",
+                            "SPORTING_LIFE_MARK_FOR_STORE",
+                            "SPORTS_BASEMENT_CARTON_MULTI",
+                            "SPORTS_BASEMENT_CARTON_SINGLE",
+                            "SPORTSMANS_GUIDE_CARTON_MIXED",
+                            "SPORTSMANS_GUIDE_CARTON_SINGLE",
+                            "SPROUTS_FARMERS_MARKET",
+                            "SPROUTS_FARMERS_MARKET_CARTON_MULTI",
+                            "SPROUTS_FARMERS_MARKET_PALLET_MULTI",
+                            "SPROUTS_FARMERS_MARKET_PALLET_SINGLE",
+                            "STAPLES_CARTON_MIXED",
+                            "STAPLES_CARTON_SINGLE",
+                            "STAPLES_PALLET_MIXED",
+                            "STAPLES_PALLET_SINGLE",
+                            "TARGET_FOOD_DISTRIBUTION_CENTER_ORDER_MIXED_PALLET",
+                            "TARGET_FOOD_DISTRIBUTION_CENTER_ORDER_SINGLE_CARTON",
+                            "TARGET_FOOD_DISTRIBUTION_CENTER_ORDER_SINGLE_PALLET",
+                            " TARGET_REGIONAL_DISTRIBUTION_CENTER_ORDER_MIXED_PALLET",
+                            "TARGET_REGIONAL_DISTRIBUTION_CENTER_ORDER_SINGLE_CARTON",
+                            "TARGET_REGIONAL_DISTRIBUTION_CENTER_ORDER_SINGLE_PALLET",
+                            "TARGET_REGIONAL_DISTRIBUTION_CENTER_ORDER_(SOTPI_WORKAROUND)_PALLET_ANY",
+                            "THE_HOME_DEPOT",
+                            "THRIVE_MARKET_MULTI_CARTON",
+                            "THRIVE_MARKET_SINGLE_CARTON",
+                            "TILLYS_CARTON_MULTI",
+                            "TILLYS_CARTON_SINGLE",
+                            "TILLYS_PALLET_MULTI",
+                            "TILLYS_PALLET_SINGLE",
+                            "TRACTOR_SUPPLY_COMPANY_CARTON_ANY",
+                            "TRACTOR_SUPPLY_COMPANY_PALLET_ANY",
+                            "TRADER_JOES_ANY_MIXED",
+                            "TRADER_JOES_ANY_SINGLE",
+                            "TRUE_VALUE_CARTON_MIXED",
+                            "TRUE_VALUE_CARTON_SINGLE",
+                            "TRUE_VALUE_PALLET_MIXED",
+                            "TRUE_VALUE_PALLET_SINGLE",
+                            "ULTA_BEAUTY",
+                            "ULTA_CARTON_MIXED_SEPARATE_INFO",
+                            "ULTA_CARTON_PARTIAL",
+                            "ULTA_PALLET_ANY",
+                            "UNITED_HARDWARE_CARTON_MULTI",
+                            "UNITED_HARDWARE_CARTON_SINGLE",
+                            "UNITED_HARDWARE_PALLET_MULTI",
+                            "UNITED_HARDWARE_PALLET_SINGLE",
+                            "URBAN_OUTFITTERS_DROPSHIP",
+                            "URBAN_OUTFITTERS_DROPSHIP_CARTON_SINGLE",
+                            "US_FOODS",
+                            "VALLEN_CARTON_MULTI",
+                            "VALLEN_SINGLE_CARTON",
+                            "VISTAR_CARTON_MULTI",
+                            "VISTAR_CARTON_SINGLE",
+                            "VISTAR_PALLET_MULTI",
+                            "VISTAR_PALLET_SINGLE",
+                            "VITAMIN_SHOPPE",
+                            "VITAMIN_SHOPPE_MIXED",
+                            "VON_MAUR_CARTON",
+                            "WALGREENS",
+                            "WALMART_CASE_DOMESTIC",
+                            "WALMART_PALLET_MIXED",
+                            "WALMART_PALLET_PULL_SINGLE",
+                            "WALMART_PALLET_SINGLE",
+                            "WAYFAIR_LLC_CARTON_SINGLE",
+                            "WEGMANS_CARTON_MULTI",
+                            "WEGMANS_CARTON_SINGLE",
+                            "WEGMANS_PALLET_MULTI",
+                            "WEGMANS_PALLET_SINGLE",
+                            "WESCO_CARTON_MULTI",
+                            "WESCO_CARTON_SINGLE",
+                            "WESCO_PALLET_MULTI",
+                            "WESCO_PALLET_SINGLE",
+                            "WEST_COAST_KIDS_CARTON_MULTI",
+                            "WEST_COAST_KIDS_CARTON_SINGLE",
+                            "WEST_COAST_KIDS_PALLET_MULTI",
+                            "WEST_COAST_KIDS_PALLET_SINGLE",
+                            "WORLDWIDE_GOLF_SHOPS_CARTON_MIXED",
+                            "WORLDWIDE_GOLF_SHOPS_CARTON_SINGLE"
+                        ]
+                    },
+                    "shipFrom": {
+                        "description": "Ship from address",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/AddressDto"
+                            }
+                        ]
+                    },
+                    "shipTo": {
+                        "description": "Ship to address",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/AddressDto"
+                            }
+                        ]
+                    },
+                    "vendor": {
+                        "description": "Vendor related information",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/VendorDto"
+                            }
+                        ]
+                    },
+                    "store": {
+                        "description": "Store related information",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/StoreDto"
+                            }
+                        ]
+                    },
+                    "distributionCenter": {
+                        "description": "Distribution center related information",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DistributionCenterDto"
+                            }
+                        ]
+                    },
+                    "carrier": {
+                        "description": "Carrier related information",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/CarrierDto"
+                            }
+                        ]
+                    },
+                    "shipment": {
+                        "description": "Shipment related information",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ShipmentDto"
+                            }
+                        ]
+                    },
+                    "department": {
+                        "description": "Department related information",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/DepartmentDto"
+                            }
+                        ]
+                    },
+                    "purchaseOrder": {
+                        "description": "Purchase order related information",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PurchaseOrderDto"
+                            }
+                        ]
+                    },
+                    "pallet": {
+                        "description": "Pallet related information",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PalletDto"
+                            }
+                        ]
+                    },
+                    "case": {
+                        "description": "Case related information",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/CaseDto"
+                            }
+                        ]
+                    },
+                    "carton": {
+                        "description": "Carton related information",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/CartonDto"
+                            }
+                        ]
+                    },
+                    "item": {
+                        "description": "Item related information",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ItemDto"
+                            }
+                        ]
+                    },
+                    "merchandise": {
+                        "description": "Merchandise related information",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/MerchandiseDto"
+                            }
+                        ]
+                    },
+                    "optionalInformation": {
+                        "type": "string",
+                        "description": "Optional information"
+                    }
+                },
+                "required": [
+                    "type"
+                ]
+            },
+            "ListRelationshipsResponseV3MetadataDto": {
+                "type": "object",
+                "properties": {
+                    "pagination": {
+                        "description": "pagination",
+                        "example": {
+                            "links": {
+                                "prev": null,
+                                "next": "https://api.orderful.com/v3/relationships?nextCursor=MQ%3D%3D"
+                            }
+                        },
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PaginationV3"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "pagination"
+                ]
+            },
+            "RelationshipResponseV3Dto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "number",
+                        "description": "Unique relationship identifier",
+                        "example": 123
+                    },
+                    "createdAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "description": "Datetime relationship was created",
+                        "example": "2025-12-24T14:01:25.246Z"
+                    },
+                    "updatedAt": {
+                        "format": "date-time",
+                        "type": "string",
+                        "description": "Datetime relationship was last updated",
+                        "example": "2025-12-24T14:01:25.246Z"
+                    },
+                    "sender": {
+                        "description": "Sender of the relationship",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ListRelationshipResponseIdentityV3Dto"
+                            }
+                        ]
+                    },
+                    "receiver": {
+                        "description": "Receiver of the relationship",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ListRelationshipResponseIdentityV3Dto"
+                            }
+                        ]
+                    },
+                    "transactionType": {
+                        "description": "Transaction type of the relationship",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/RelationshipTransactionTypeResponseV3Dto"
+                            }
+                        ]
+                    },
+                    "status": {
+                        "enum": [
+                            "BLOCKED",
+                            "PENDING",
+                            "SETUP",
+                            "TEST",
+                            "READY",
+                            "LIVE"
+                        ],
+                        "type": "string",
+                        "description": "Relationship status",
+                        "example": "READY"
+                    },
+                    "autoSend": {
+                        "enum": [
+                            "ENABLED",
+                            "DISABLED"
+                        ],
+                        "type": "string",
+                        "description": "Filter by the relationship auto-send configuration"
+                    }
+                },
+                "required": [
+                    "id",
+                    "createdAt",
+                    "updatedAt",
+                    "sender",
+                    "receiver",
+                    "transactionType",
+                    "status"
+                ]
+            },
+            "GetOrganizationMeEdiAccount": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "liveIsaId": {
+                        "type": "string"
+                    },
+                    "testIsaId": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "liveIsaId",
+                    "testIsaId"
+                ]
+            },
+            "CreateTransactionBodyTypeV3Dto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "The type of Transaction to be created. Please refer to our <a href=\"https://docs.orderful.com/reference/available-transaction-types\" target=\"_blank\">list of available Transaction Types</a>."
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "CreateTransactionBodyIdentityV3Dto": {
+                "type": "object",
+                "properties": {
+                    "isaId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 35,
+                        "description": "The unique ISA identifier."
+                    }
+                },
+                "required": [
+                    "isaId"
+                ]
+            },
+            "ListTransactionsResponseV3MetadataDto": {
+                "type": "object",
+                "properties": {}
+            },
+            "TransactionIdentityV3Dto": {
+                "type": "object",
+                "properties": {
+                    "isaId": {
+                        "type": "string"
+                    },
+                    "isaIdQualifier": {
+                        "type": "string"
+                    },
+                    "testIsaId": {
+                        "type": "string"
+                    },
+                    "testIsaIdQualifier": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "isaId",
+                    "isaIdQualifier",
+                    "testIsaId",
+                    "testIsaIdQualifier",
+                    "name"
+                ]
+            },
+            "TransactionTypeV3Dto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "TransactionReferenceIdentifierV3Dto": {
+                "type": "object",
+                "properties": {
+                    "value": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "enum": [
+                            "INTERCHANGE",
+                            "GROUP",
+                            "TRANSACTION"
+                        ],
+                        "type": "string"
+                    },
+                    "owner": {
+                        "enum": [
+                            "SENDER",
+                            "RECEIVER"
+                        ],
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "value",
+                    "type",
+                    "owner"
+                ]
+            },
+            "TransactionAcknowledgmentRefV3Dto": {
+                "type": "object",
+                "properties": {
+                    "href": {
+                        "type": "string",
+                        "description": "Acknowledgment url",
+                        "example": "https://api.orderful.com/v3/transactions/000000/acknowledgment"
+                    }
+                },
+                "required": [
+                    "href"
+                ]
+            },
+            "TransactionErrorMessageV3Dto": {
+                "type": "object",
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "description": "The path where the error occurred",
+                        "example": "/message"
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "Error code",
+                        "example": "00"
+                    },
+                    "message": {
+                        "type": "string",
+                        "description": "Error message",
+                        "example": "Message to show additional information on the error that occurred"
+                    }
+                },
+                "required": [
+                    "path",
+                    "code",
+                    "message"
+                ]
+            },
+            "TransactionRefV3Dto": {
+                "type": "object",
+                "properties": {
+                    "href": {
+                        "type": "string",
+                        "description": "Transaction url",
+                        "example": "https://api.orderful.com/v3/transactions/000000"
+                    }
+                },
+                "required": [
+                    "href"
+                ]
+            },
+            "HrefLink": {
+                "type": "object",
+                "properties": {
+                    "href": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "href"
+                ]
+            },
+            "AddressDto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Recipient name"
+                    },
+                    "careOf": {
+                        "type": "string",
+                        "description": "Recipient care-of"
+                    },
+                    "address1": {
+                        "type": "string",
+                        "description": "Recipient address line 1"
+                    },
+                    "address2": {
+                        "type": "string",
+                        "description": "Recipient address line 2"
+                    },
+                    "city": {
+                        "type": "string",
+                        "description": "Recipient city name"
+                    },
+                    "state": {
+                        "type": "string",
+                        "description": "Recipient state code"
+                    },
+                    "country": {
+                        "type": "string",
+                        "description": "Recipient country"
+                    },
+                    "zip": {
+                        "type": "string",
+                        "description": "Recipient zip code"
+                    }
+                }
+            },
+            "VendorDto": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string",
+                        "description": "Vendor number"
+                    },
+                    "partNumber": {
+                        "type": "string",
+                        "description": "Vendor part number"
+                    }
+                }
+            },
+            "StoreDto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Store name"
+                    },
+                    "careOf": {
+                        "type": "string",
+                        "description": "Recipient care-of"
+                    },
+                    "address1": {
+                        "type": "string",
+                        "description": "Recipient address line 1"
+                    },
+                    "address2": {
+                        "type": "string",
+                        "description": "Recipient address line 2"
+                    },
+                    "city": {
+                        "type": "string",
+                        "description": "Recipient city name"
+                    },
+                    "state": {
+                        "type": "string",
+                        "description": "Recipient state code"
+                    },
+                    "country": {
+                        "type": "string",
+                        "description": "Recipient country"
+                    },
+                    "zip": {
+                        "type": "string",
+                        "description": "Recipient zip code"
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "Store number"
+                    }
+                }
+            },
+            "DistributionCenterDto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Distribution center name"
+                    },
+                    "number": {
+                        "type": "string",
+                        "description": "Distribution center number"
+                    }
+                }
+            },
+            "CarrierDto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Carrier name"
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "Carrier code"
+                    }
+                }
+            },
+            "ShipmentDto": {
+                "type": "object",
+                "properties": {
+                    "shipmentIdentification": {
+                        "type": "string",
+                        "description": "Shipment identification number"
+                    },
+                    "billOfLadingNumber": {
+                        "type": "string",
+                        "description": "Shipment bill of lading number"
+                    },
+                    "proNumber": {
+                        "type": "string",
+                        "description": "Shipment PRO number"
+                    },
+                    "sscc-18": {
+                        "type": "string",
+                        "description": "SSCC-18 formatted shipment barcode"
+                    },
+                    "finalDestination": {
+                        "type": "string",
+                        "description": "Shipment final destination"
+                    },
+                    "locationNumber": {
+                        "type": "string",
+                        "description": "Shipment location number"
+                    },
+                    "weight": {
+                        "type": "string",
+                        "description": "Shipment weight"
+                    },
+                    "date": {
+                        "type": "string",
+                        "description": "Shipment date"
+                    },
+                    "sscc18LastFour": {
+                        "type": "string",
+                        "minLength": 4,
+                        "maxLength": 4
+                    }
+                }
+            },
+            "DepartmentDto": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string",
+                        "description": "Department number"
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Department name"
+                    }
+                }
+            },
+            "PurchaseOrderDto": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string",
+                        "description": "Purchase order number"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "Purchase order type"
+                    },
+                    "processHandlingCode": {
+                        "type": "string",
+                        "description": "Purchase order process handling code"
+                    },
+                    "customerOrderNumber": {
+                        "type": "string",
+                        "description": "Customer order number"
+                    },
+                    "eventCode": {
+                        "type": "string",
+                        "description": "Purchase order event code"
+                    },
+                    "markForLocationNumber": {
+                        "type": "string",
+                        "description": "Purchase order mark for location number"
+                    },
+                    "suggestedRetailPrice": {
+                        "type": "string",
+                        "description": "Purchase order suggested retail price"
+                    }
+                }
+            },
+            "PalletDto": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "number",
+                        "description": "Pallet quantity"
+                    },
+                    "max": {
+                        "type": "number",
+                        "description": "Pallet quantity total"
+                    },
+                    "cubicDimensions": {
+                        "type": "string",
+                        "description": "Pallet cubic dimensions"
+                    },
+                    "weight": {
+                        "type": "string",
+                        "description": "Pallet weight"
+                    },
+                    "units": {
+                        "type": "number",
+                        "description": "Units per pallet"
+                    }
+                }
+            },
+            "CaseDto": {
+                "type": "object",
+                "properties": {
+                    "pack": {
+                        "type": "number",
+                        "description": "Case quantity"
+                    },
+                    "innerPack": {
+                        "type": "number",
+                        "description": "Inner pack quantity"
+                    },
+                    "unitsPerInnerPack": {
+                        "type": "number",
+                        "description": "Units per inner pack"
+                    }
+                }
+            },
+            "CartonDto": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "number",
+                        "description": "Carton quantity"
+                    },
+                    "max": {
+                        "type": "number",
+                        "description": "Carton quantity total"
+                    }
+                }
+            },
+            "ItemDto": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string",
+                        "description": "Item number"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Item description"
+                    },
+                    "gtin": {
+                        "type": "string",
+                        "description": "Global trade item number"
+                    },
+                    "productDate": {
+                        "type": "string",
+                        "description": "Product date"
+                    },
+                    "lotNumber": {
+                        "type": "string",
+                        "description": "Item lot or batch number"
+                    },
+                    "expirationDate": {
+                        "type": "string",
+                        "description": "Item expiration date"
+                    },
+                    "upcNumber": {
+                        "type": "string",
+                        "description": "Item UPC number"
+                    },
+                    "temperatureControl": {
+                        "type": "string",
+                        "description": "Item temperature contol"
+                    },
+                    "skuNumber": {
+                        "type": "string",
+                        "description": "SKU item number"
+                    },
+                    "color": {
+                        "type": "string",
+                        "description": "Item color"
+                    },
+                    "size": {
+                        "type": "string",
+                        "description": "Item size"
+                    },
+                    "style": {
+                        "type": "string",
+                        "description": "Item style"
+                    },
+                    "buyerPartNumber": {
+                        "type": "string",
+                        "description": "Item buyer part number"
+                    },
+                    "countryOfOrigin": {
+                        "type": "string",
+                        "description": "Item country of origin"
+                    }
+                }
+            },
+            "MerchandiseDto": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "Merchandise type code"
+                    }
+                }
+            },
+            "PaginationV3": {
+                "type": "object",
+                "properties": {
+                    "links": {
+                        "readOnly": true,
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PaginationLinkV3"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "links"
+                ]
+            },
+            "ListRelationshipResponseIdentityV3Dto": {
+                "type": "object",
+                "properties": {
+                    "ediAccountId": {
+                        "type": "number",
+                        "description": "EDI account ID",
+                        "example": 123
+                    },
+                    "liveIsaId": {
+                        "type": "string",
+                        "description": "Live ISA ID",
+                        "example": "ISA_ID"
+                    },
+                    "testIsaId": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Test ISA ID",
+                        "example": "TEST_ISA_ID"
+                    },
+                    "organizationId": {
+                        "type": "number",
+                        "description": "Organization ID",
+                        "example": 123
+                    },
+                    "organizationName": {
+                        "type": "string",
+                        "description": "Organization Name",
+                        "example": "Organization_Name"
+                    },
+                    "ediAccountName": {
+                        "type": "string",
+                        "description": "EDI Account Name",
+                        "example": "EDI_Account_Name"
+                    }
+                },
+                "required": [
+                    "ediAccountId",
+                    "liveIsaId",
+                    "testIsaId",
+                    "organizationId",
+                    "organizationName",
+                    "ediAccountName"
+                ]
+            },
+            "RelationshipTransactionTypeResponseV3Dto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Transaction type",
+                        "example": "810_INVOICE"
+                    }
+                },
+                "required": [
+                    "name"
+                ]
+            },
+            "PaginationLinkV3": {
+                "type": "object",
+                "properties": {
+                    "next": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Next URL which you can use to fetch the next page"
+                    },
+                    "prev": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Previous URL which you can use to fetch the previous page"
+                    }
+                },
+                "required": [
+                    "next",
+                    "prev"
+                ]
+            }
+        }
+    }
+}

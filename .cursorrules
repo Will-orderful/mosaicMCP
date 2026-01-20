@@ -1,0 +1,16 @@
+{
+  "mcp": {
+    "servers": {
+      "mosaic-mcp": {
+        "command": "node",
+        "args": ["/Users/will/dev/mosaicMCP/server.js"],
+        "env": {
+          "MOSAIC_API_KEY": "5089e2c3da084787a066b7d8234eb8d7",
+          "MOSAIC_API_BASE_URL": "https://api.orderful.com",
+          "MOSAIC_ORGANIZATION_ID": "test_org"
+        }
+      }
+    }
+  }
+}
+
