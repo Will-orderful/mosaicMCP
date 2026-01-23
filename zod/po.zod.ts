@@ -78,7 +78,6 @@ export const PurchaseOrderLineReferencesSchema = z.object({
   storeNumber: ReferenceDetailSchema.optional(),
 });
 
-
 export const PurchaseOrderDatesSchema = z.object({
   cancelAfterDate: z.string().date().optional(), // 001
   customerOrderDate: z.string().date().optional(), // 006, 806
@@ -279,18 +278,13 @@ export const PurchaseOrderSchema = z.object({
     .optional(),
   /** Currency code (CUR segment) */
   buyersCurrency: CurrencyDetailsSchema.optional(),
-  /** Currency code (CUR segment) */
   sellersCurrency: CurrencyDetailsSchema.optional(),
-  /*N9*/
   notes: PurchaseOrderNotesSchema.optional(),
   paperwork: z.array(PaperworkDetailSchema).optional(),
   /** PKG */
   packaging: z.array(PackagingMarkingDetailsSchema).optional(),
-  /*ITD*/
   termsOfSale: PaymentTermsSchema.optional(),
-  /*REF*/
   references: PurchaseOrderReferencesSchema.optional(),
-  /** DTM */
   dates: PurchaseOrderDatesSchema.optional(),
   carrierDetails: z
     .object({

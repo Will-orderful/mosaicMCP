@@ -16,11 +16,54 @@ import {
   ServicePromotionAllowanceOrChargeSchema,
   SpecialHandlingDetailsSchema,
   SublineItemDetailsSchema,
+  QuestionResponseDetailsSchema,
 } from './shared.zod';
 
 export const ReferenceDetailSchema = z.object({
   value: z.string().optional(),
   description: z.string().optional(),
+});
+
+/** YNQ Header - Yes/No Question with header-specific enum values.
+ * Enums come from the YNQ01, 09, 10 and sometimes straight out of guideline notes.
+ */
+export const AssertionHeaderDetailsSchema = z.object({
+  // YNQ10 - CONSIGNEEREQUIRED
+  isConsigneeRequired: QuestionResponseDetailsSchema.optional(),
+  // YNQ09 - DPS - Indicates a Direct Purchase Statement is available at the line item level
+  isDirectPurchase: QuestionResponseDetailsSchema.optional().describe(
+    JSON.stringify({
+      description:
+        'Indicates that the item was purchased directly from the manufacturer',
+    }),
+  ),
+  // YNQ10 - HIGHPRIORITY
+  isHighPriority: QuestionResponseDetailsSchema.optional(),
+  // YNQ10 - INVENTORYORDER
+  isInventoryOrder: QuestionResponseDetailsSchema.optional(),
+  // YNQ10 - SIGREQUIRED
+  isSignatureRequired: QuestionResponseDetailsSchema.optional(),
+  // YNQ09 - TS, YNQ02 Guideline notes indicate DSCSA compliance
+  isDSCSACompliant: QuestionResponseDetailsSchema.optional(),
+});
+
+/** YNQ Detail - Yes/No Question with detail-specific enum values */
+export const AssertionItemDetailsSchema = z.object({
+  // YNQ09 - DIR
+  isDirectPurchase: QuestionResponseDetailsSchema.optional().describe(
+    JSON.stringify({
+      description:
+        'Indicates that the item was purchased directly from the manufacturer',
+    }),
+  ),
+  // YNQ09 - RDPS
+  isDirectPurchaseStatementReceived:
+    QuestionResponseDetailsSchema.optional().describe(
+      JSON.stringify({
+        description:
+          'Indicates that a direct purchase statement has been received',
+      }),
+    ),
 });
 
 /** REF */
@@ -90,6 +133,8 @@ export const ItemSchema = z.object({
   innerPack: PhysicalDetailsSchema.optional(),
   /** SLN loop */
   sublineItems: z.array(SublineItemDetailsSchema).optional(),
+  /** YNQ loop */
+  assertions: z.array(AssertionItemDetailsSchema).optional(),
 });
 
 export const CartonSchema = z.object({
@@ -250,6 +295,8 @@ export const ShipNoticeSchema = z.object({
   /** SAC loop */
   allowances: z.array(ServicePromotionAllowanceOrChargeSchema).optional(),
   charges: z.array(ServicePromotionAllowanceOrChargeSchema).optional(),
+  /** YNQ loop */
+  assertions: AssertionHeaderDetailsSchema.optional(),
   /** HL loop, HL03 'O' */
   orders: OrdersSchema,
 });
