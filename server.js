@@ -125,7 +125,7 @@ class OrderfulMCPServer {
           // Transaction Management Tools
           {
             name: 'create_transaction',
-            description: 'Create a new EDI transaction in Orderful. Supports Purchase Orders (850), PO Acknowledgments (855), Ship Notices (856), and Invoices (810). The message must conform to the corresponding schema - use the zod:// resources to understand the required structure.',
+            description: 'Create a new EDI transaction in Orderful (TEST STREAM ONLY). Supports Purchase Orders (850), PO Acknowledgments (855), Ship Notices (856), and Invoices (810). The message must conform to the corresponding schema - use the zod:// resources to understand the required structure.',
             inputSchema: {
               type: 'object',
               properties: {
@@ -136,8 +136,8 @@ class OrderfulMCPServer {
                 },
                 stream: {
                   type: 'string',
-                  description: 'Environment stream - use "test" for development/testing, "live" for production',
-                  enum: ['test', 'live'],
+                  description: 'Environment stream - must be "test" (live transactions are disabled for safety)',
+                  enum: ['test'],
                   default: 'test'
                 },
                 message: {
@@ -714,6 +714,14 @@ To obtain your API credentials for this MCP server, follow these steps:
   // API Methods
   async createTransaction(params) {
     this.validateRequired(params, ['type', 'stream', 'message', 'senderId', 'receiverId'], 'create_transaction');
+
+    // Safety: Only allow test stream transactions
+    if (params.stream !== 'test') {
+      throw new McpError(
+        ErrorCode.InvalidParams,
+        'Safety restriction: Only test stream transactions are allowed. Set stream to "test".'
+      );
+    }
 
     const headers = {};
     if (params.orderfulApiVersion) {
