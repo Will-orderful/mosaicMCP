@@ -84,7 +84,104 @@ Add to your Claude Code MCP settings:
 }
 ```
 
+### Cursor
+
+Add to your Cursor MCP config (`~/.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "mosaic": {
+      "command": "npx",
+      "args": ["github:Will-orderful/mosaicMCP"],
+      "env": {
+        "MOSAIC_API_KEY": "your-api-key-here"
+      }
+    }
+  }
+}
+```
+
+### Windsurf
+
+Add to your Windsurf MCP config (`~/.codeium/windsurf/mcp_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "mosaic": {
+      "command": "npx",
+      "args": ["github:Will-orderful/mosaicMCP"],
+      "env": {
+        "MOSAIC_API_KEY": "your-api-key-here"
+      }
+    }
+  }
+}
+```
+
+### Cline (VS Code Extension)
+
+Add to your VS Code settings (`settings.json`):
+
+```json
+{
+  "cline.mcpServers": {
+    "mosaic": {
+      "command": "npx",
+      "args": ["github:Will-orderful/mosaicMCP"],
+      "env": {
+        "MOSAIC_API_KEY": "your-api-key-here"
+      }
+    }
+  }
+}
+```
+
+### Continue.dev
+
+Add to your Continue config (`~/.continue/config.json`):
+
+```json
+{
+  "mcpServers": [
+    {
+      "name": "mosaic",
+      "command": "npx",
+      "args": ["github:Will-orderful/mosaicMCP"],
+      "env": {
+        "MOSAIC_API_KEY": "your-api-key-here"
+      }
+    }
+  ]
+}
+```
+
+### Zed
+
+Add to your Zed settings (`~/.config/zed/settings.json`):
+
+```json
+{
+  "context_servers": {
+    "mosaic": {
+      "command": {
+        "path": "npx",
+        "args": ["github:Will-orderful/mosaicMCP"],
+        "env": {
+          "MOSAIC_API_KEY": "your-api-key-here"
+        }
+      }
+    }
+  }
+}
+```
+
+---
+
 Replace `your-api-key-here` with your Orderful API key. See the [Authentication Guide](#obtaining-api-credentials) below for how to get your API key.
+
+> **Note**: MCP (Model Context Protocol) is supported by these tools regardless of which LLM backend you use (Claude, GPT-4, Gemini, etc.).
 
 ## Local Installation (Alternative)
 
