@@ -44,7 +44,51 @@ An MCP (Model Context Protocol) server for Orderful's Mosaic transaction APIs wi
 - **zod://invoice**: Invoice (810) Zod file
 - **zod://asn**: Advance Ship Notice (856) Zod file
 
-## Installation
+## Quick Start (Direct from GitHub)
+
+The easiest way to use this MCP server is directly from GitHub without downloading anything.
+
+### Claude Desktop
+
+Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS):
+
+```json
+{
+  "mcpServers": {
+    "mosaic": {
+      "command": "npx",
+      "args": ["github:Will-orderful/mosaicMCP"],
+      "env": {
+        "MOSAIC_API_KEY": "your-api-key-here"
+      }
+    }
+  }
+}
+```
+
+### Claude Code
+
+Add to your Claude Code MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "mosaic": {
+      "command": "npx",
+      "args": ["github:Will-orderful/mosaicMCP"],
+      "env": {
+        "MOSAIC_API_KEY": "your-api-key-here"
+      }
+    }
+  }
+}
+```
+
+Replace `your-api-key-here` with your Orderful API key. See the [Authentication Guide](#obtaining-api-credentials) below for how to get your API key.
+
+## Local Installation (Alternative)
+
+If you prefer to run locally or need to modify the server:
 
 1. Clone or download this repository
 2. Install dependencies:
@@ -52,7 +96,7 @@ An MCP (Model Context Protocol) server for Orderful's Mosaic transaction APIs wi
    npm install
    ```
 
-## Configuration
+## Configuration (Local Installation)
 
 1. Copy the environment template:
    ```bash
@@ -65,6 +109,18 @@ An MCP (Model Context Protocol) server for Orderful's Mosaic transaction APIs wi
    MOSAIC_API_BASE_URL=https://api.orderful.com  # Optional, defaults to production API
    MOSAIC_ORGANIZATION_ID=your_org_id_here       # Optional, if required by your setup
    ```
+
+## Obtaining API Credentials
+
+To get your Orderful API credentials:
+
+1. Log in to Orderful at [https://app.orderful.com](https://app.orderful.com)
+2. Navigate to **Settings** (gear icon in the left menu)
+3. Select **API Keys** from the settings sub-menu
+4. Your **Organization ID** is displayed at the top of the page
+5. Create or copy an existing API key (use **Test** keys for development)
+
+**Note**: Always use your Test API key when developing integrations to avoid affecting production data.
 
 ## Usage
 
