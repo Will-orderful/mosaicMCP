@@ -581,10 +581,10 @@ To obtain your API credentials for this MCP server, follow these steps:
       headers['orderful-api-version'] = params.orderfulApiVersion;
     }
 
-    // Ensure message is properly formatted
+    // Ensure message is an object (parse if string)
     const message = typeof params.message === 'string'
-      ? params.message
-      : JSON.stringify(params.message);
+      ? JSON.parse(params.message)
+      : params.message;
 
     const response = await this.httpClient.post('/transactions', {
       type: params.type,
