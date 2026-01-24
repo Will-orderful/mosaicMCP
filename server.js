@@ -34,6 +34,8 @@ class OrderfulMCPServer {
     // Create axios instance with default configuration
     const defaultHeaders = {
       'orderful-api-key': this.config.apiKey,
+      'orderful-api-version': 'v4',
+      'accept': 'application/json',
       'Content-Type': 'application/json',
     };
     if (this.config.organizationId) {
@@ -92,26 +94,6 @@ class OrderfulMCPServer {
       },
       get_organization_me_v3: async () => {
         const result = await this.getOrganizationMeV3();
-        return JSON.stringify(result, null, 2);
-      },
-      convert_data_v3: async (args) => {
-        const result = await this.convertDataV3(args);
-        return typeof result === 'string' ? result : JSON.stringify(result, null, 2);
-      },
-      list_transactions_v3: async (args) => {
-        const result = await this.listTransactionsV3(args);
-        return JSON.stringify(result, null, 2);
-      },
-      get_transaction_v3: async (args) => {
-        const result = await this.getTransactionByIdV3(args);
-        return JSON.stringify(result, null, 2);
-      },
-      get_transaction_message_v3: async (args) => {
-        const result = await this.getTransactionMessageV3(args);
-        return JSON.stringify(result, null, 2);
-      },
-      generate_label_v3: async (args) => {
-        const result = await this.generateLabelV3(args);
         return JSON.stringify(result, null, 2);
       },
     };
@@ -297,111 +279,6 @@ class OrderfulMCPServer {
               type: 'object',
               properties: {}
             }
-          },
-          {
-            name: 'convert_data_v3',
-            description: 'Convert between JSON and X12 EDI formats. Useful for translating human-readable JSON to/from raw EDI data.',
-            inputSchema: {
-              type: 'object',
-              properties: {
-                content: {
-                  type: 'string',
-                  description: 'The data to convert (JSON string or X12 EDI string)'
-                },
-                contentType: {
-                  type: 'string',
-                  enum: ['application/edi-x12', 'application/json'],
-                  description: 'Format of the input data'
-                },
-                accept: {
-                  type: 'string',
-                  enum: ['application/edi-x12', 'application/json'],
-                  description: 'Desired format of the output'
-                }
-              },
-              required: ['content', 'contentType', 'accept']
-            }
-          },
-          {
-            name: 'list_transactions_v3',
-            description: 'List and filter transactions with comprehensive filtering options including stream, status, type, and date ranges.',
-            inputSchema: {
-              type: 'object',
-              properties: {
-                prevCursor: { type: 'string', description: 'Pagination cursor for previous page' },
-                nextCursor: { type: 'string', description: 'Pagination cursor for next page' },
-                createdAt: { type: 'string', description: 'ISO-8601 date filter (e.g., "2024-01-01")' },
-                stream: {
-                  type: 'array',
-                  items: { type: 'string', enum: ['TEST', 'LIVE'] },
-                  description: 'Filter by environment stream'
-                },
-                businessNumber: {
-                  type: 'array',
-                  items: { type: 'string' },
-                  description: 'Filter by business numbers (up to 5)'
-                },
-                transactionType: {
-                  type: 'array',
-                  items: { type: 'string' },
-                  description: 'Filter by transaction types (up to 5)'
-                },
-                validationStatus: {
-                  type: 'array',
-                  items: { type: 'string', enum: ['PROCESSING', 'VALID', 'INVALID'] },
-                  description: 'Filter by validation status'
-                },
-                deliveryStatus: {
-                  type: 'array',
-                  items: { type: 'string', enum: ['PENDING', 'SENT', 'DELIVERED', 'FAILED'] },
-                  description: 'Filter by delivery status'
-                },
-                acknowledgmentStatus: {
-                  type: 'array',
-                  items: { type: 'string', enum: ['NOT_ACKNOWLEDGED', 'ACCEPTED', 'REJECTED', 'OVERDUE', 'ACCEPTED_WITH_ERRORS'] },
-                  description: 'Filter by functional acknowledgment status'
-                }
-              }
-            }
-          },
-          {
-            name: 'get_transaction_v3',
-            description: 'Retrieve a specific transaction by ID with optional message expansion.',
-            inputSchema: {
-              type: 'object',
-              properties: {
-                transactionId: { type: 'number', description: 'The numeric transaction ID' },
-                expand: { type: 'string', enum: ['message'], description: 'Set to "message" to include the full message content in response' }
-              },
-              required: ['transactionId']
-            }
-          },
-          {
-            name: 'get_transaction_message_v3',
-            description: 'Retrieve the full message content (JSON body) for a specific transaction.',
-            inputSchema: {
-              type: 'object',
-              properties: {
-                transactionId: { type: 'number', description: 'The numeric transaction ID' }
-              },
-              required: ['transactionId']
-            }
-          },
-          {
-            name: 'generate_label_v3',
-            description: 'Generate UCC-128 shipping labels in PDF or ZPL format. Use the links://label-templates resource for available templates and required fields.',
-            inputSchema: {
-              type: 'object',
-              properties: {
-                labelData: {
-                  type: 'object',
-                  description: 'Label data object or array of objects with shipping details'
-                },
-                format: { type: 'string', enum: ['pdf', 'zpl'], default: 'pdf', description: 'Output format' },
-                skipValidation: { type: 'boolean', default: false, description: 'Skip label data validation' }
-              },
-              required: ['labelData']
-            }
           }
         ],
       };
@@ -503,12 +380,6 @@ class OrderfulMCPServer {
             description: 'Guides and best practices for EDI transaction processing',
             mimeType: 'application/json',
           },
-          {
-            uri: 'links://label-templates',
-            name: 'Label Template Directory',
-            description: 'Orderful Certified UCC-128 Label Templates and documentation',
-            mimeType: 'application/json',
-          },
           // Zod Schema Resources
           {
             uri: 'zod://shared',
@@ -559,7 +430,6 @@ class OrderfulMCPServer {
         'links://orderful-documentation': () => this.getOrderfulDocsResource(),
         'links://edi-standards': () => this.getEdiStandardsResource(),
         'links://transaction-guides': () => this.getTransactionGuidesResource(),
-        'links://label-templates': () => this.getLabelTemplatesResource(),
         'zod://shared': () => ({ mimeType: 'text/typescript', text: this.readZodFile('shared.zod.ts') }),
         'zod://po': () => ({ mimeType: 'text/typescript', text: this.readZodFile('po.zod.ts') }),
         'zod://poack': () => ({ mimeType: 'text/typescript', text: this.readZodFile('poAck.zod.ts') }),
@@ -601,7 +471,7 @@ class OrderfulMCPServer {
           'info://server-info', 'info://authentication-guide',
           'schema://v3/components',
           'links://orderful-documentation', 'links://edi-standards',
-          'links://transaction-guides', 'links://label-templates',
+          'links://transaction-guides',
           'zod://shared', 'zod://po', 'zod://poack', 'zod://invoice', 'zod://asn'
         ],
       }, null, 2),
@@ -678,23 +548,6 @@ To obtain your API credentials for this MCP server, follow these steps:
           { title: 'Mosaic Best Practices', url: 'http://docs.orderful.com/v4/best-practices', description: 'Best practices for using the Mosaic API' },
           { title: 'Pagination Guide', url: 'http://docs.orderful.com/v4/pagination', description: 'How to handle paginated API responses' },
           { title: 'Filtering Transactions', url: 'http://docs.orderful.com/v4/filtering', description: 'How to filter and search transactions' }
-        ]
-      }, null, 2),
-    };
-  }
-
-  getLabelTemplatesResource() {
-    return {
-      mimeType: 'application/json',
-      text: JSON.stringify({
-        title: 'Label Template Directory',
-        description: 'Certified UCC-128 Label Templates from Orderful',
-        links: [
-          {
-            title: 'Label Template Public Directory',
-            url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRLYWKCFxKBd_qLxrzhaVNSyVyYAKEYbazHsaLIoHfXdT_kbp_E4-L7Zxxl4mZGNPYOUO9BcVXClCWO/pubhtml',
-            description: 'Comprehensive list of available label templates and required data fields for the /labels endpoint.'
-          }
         ]
       }, null, 2),
     };
@@ -828,73 +681,6 @@ To obtain your API credentials for this MCP server, follow these steps:
 
   async getOrganizationMeV3() {
     const response = await this.httpClient.get('/v3/organizations/me');
-    return response.data;
-  }
-
-  async convertDataV3(params) {
-    this.validateRequired(params, ['content', 'contentType', 'accept'], 'convert_data_v3');
-
-    const response = await this.httpClient.post('/v3/convert', params.content, {
-      headers: {
-        'Content-Type': params.contentType,
-        'Accept': params.accept,
-      },
-    });
-    return response.data;
-  }
-
-  async listTransactionsV3(params = {}) {
-    const queryParams = new URLSearchParams();
-    if (params.prevCursor) queryParams.append('prevCursor', params.prevCursor);
-    if (params.nextCursor) queryParams.append('nextCursor', params.nextCursor);
-    if (params.createdAt) queryParams.append('createdAt', params.createdAt);
-    if (params.referenceIdentifier) queryParams.append('referenceIdentifier', params.referenceIdentifier);
-
-    // Array fields
-    const arrayFields = [
-      'stream', 'businessNumber', 'transactionType',
-      'validationStatus', 'deliveryStatus', 'acknowledgmentStatus',
-      'senderIsaId', 'receiverIsaId'
-    ];
-
-    for (const field of arrayFields) {
-      if (params[field] && Array.isArray(params[field])) {
-        params[field].forEach(val => queryParams.append(field, val));
-      }
-    }
-
-    const query = queryParams.toString();
-    const response = await this.httpClient.get(`/v3/transactions${query ? '?' + query : ''}`);
-    return response.data;
-  }
-
-  async getTransactionByIdV3(params) {
-    this.validateRequired(params, ['transactionId'], 'get_transaction_v3');
-
-    const queryParams = new URLSearchParams();
-    if (params.expand) queryParams.append('expand', params.expand);
-
-    const query = queryParams.toString();
-    const response = await this.httpClient.get(`/v3/transactions/${params.transactionId}${query ? '?' + query : ''}`);
-    return response.data;
-  }
-
-  async getTransactionMessageV3(params) {
-    this.validateRequired(params, ['transactionId'], 'get_transaction_message_v3');
-
-    const response = await this.httpClient.get(`/v3/transactions/${params.transactionId}/message`);
-    return response.data;
-  }
-
-  async generateLabelV3(params) {
-    this.validateRequired(params, ['labelData'], 'generate_label_v3');
-
-    const queryParams = new URLSearchParams();
-    if (params.format) queryParams.append('format', params.format);
-    if (params.skipValidation !== undefined) queryParams.append('skipValidation', params.skipValidation.toString());
-
-    const query = queryParams.toString();
-    const response = await this.httpClient.post(`/v3/labels${query ? '?' + query : ''}`, params.labelData);
     return response.data;
   }
 
