@@ -390,25 +390,37 @@ class OrderfulMCPServer {
           {
             uri: 'zod://po',
             name: 'Purchase Order Schema (850)',
-            description: 'Zod schema for EDI 850 Purchase Order documents',
+            description: 'Zod schema for EDI 850 Purchase Order documents. Root export: PurchaseOrderSchema',
             mimeType: 'text/typescript',
           },
           {
             uri: 'zod://poack',
             name: 'PO Acknowledgment Schema (855)',
-            description: 'Zod schema for EDI 855 Purchase Order Acknowledgment documents',
+            description: 'Zod schema for EDI 855 Purchase Order Acknowledgment documents. Root export: PoAckSchema',
             mimeType: 'text/typescript',
           },
           {
             uri: 'zod://invoice',
             name: 'Invoice Schema (810)',
-            description: 'Zod schema for EDI 810 Invoice documents',
+            description: 'Zod schema for EDI 810 Invoice documents. Root export: InvoiceSchema',
             mimeType: 'text/typescript',
           },
           {
             uri: 'zod://asn',
             name: 'Advance Ship Notice Schema (856)',
-            description: 'Zod schema for EDI 856 Advance Ship Notice documents',
+            description: 'Zod schema for EDI 856 Advance Ship Notice documents. Root export: ShipNoticeSchema',
+            mimeType: 'text/typescript',
+          },
+          {
+            uri: 'zod://pochange',
+            name: 'Purchase Order Change Schema (860)',
+            description: 'Zod schema for EDI 860 Purchase Order Change documents. Root export: PurchaseOrderChangeSchema',
+            mimeType: 'text/typescript',
+          },
+          {
+            uri: 'zod://inventory',
+            name: 'Inventory Advice Schema (846)',
+            description: 'Zod schema for EDI 846 Inventory Inquiry/Advice documents. Root export: InventoryAdviceSchema',
             mimeType: 'text/typescript',
           },
         ],
@@ -435,6 +447,8 @@ class OrderfulMCPServer {
         'zod://poack': () => ({ mimeType: 'text/typescript', text: this.readZodFile('poAck.zod.ts') }),
         'zod://invoice': () => ({ mimeType: 'text/typescript', text: this.readZodFile('invoice.zod.ts') }),
         'zod://asn': () => ({ mimeType: 'text/typescript', text: this.readZodFile('asn.zod.ts') }),
+        'zod://pochange': () => ({ mimeType: 'text/typescript', text: this.readZodFile('poChange.zod.ts') }),
+        'zod://inventory': () => ({ mimeType: 'text/typescript', text: this.readZodFile('inventoryAdvice.zod.ts') }),
       };
 
       const handler = resourceHandlers[uri];
@@ -472,7 +486,8 @@ class OrderfulMCPServer {
           'schema://v3/components',
           'links://orderful-documentation', 'links://edi-standards',
           'links://transaction-guides',
-          'zod://shared', 'zod://po', 'zod://poack', 'zod://invoice', 'zod://asn'
+          'zod://shared', 'zod://po', 'zod://poack', 'zod://invoice', 'zod://asn',
+          'zod://pochange', 'zod://inventory'
         ],
       }, null, 2),
     };

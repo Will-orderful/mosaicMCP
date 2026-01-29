@@ -8,6 +8,14 @@ import { InvoiceSchema } from './invoice.zod';
 import { PurchaseOrderSchema } from './po.zod';
 import { ShipNoticeSchema } from './asn.zod';
 
+/**
+ * Custom JSON Schema keywords used by simplified schemas.
+ * These are metadata-only keywords that are ignored during validation.
+ */
+export enum SimplifiedSchemaKeyword {
+  Tags = 'orderful_tags',
+}
+
 export const simplifiedSchemasConfig = [
   {
     id: 'SIMPLIFIED_PO_ACKNOWLEDGMENT',
