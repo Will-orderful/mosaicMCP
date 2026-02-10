@@ -4,6 +4,29 @@
 
 import { z } from 'zod';
 
+// ============================================================================
+// Enum Metadata Helper
+// ============================================================================
+
+/**
+ * Metadata for individual enum values.
+ */
+export interface EnumValueMeta {
+  description: string;
+  orderful_x12_codes?: string[];
+  orderful_note?: string;
+}
+
+/**
+ * Schema-level metadata for enums.
+ */
+export interface EnumSchemaMeta {
+  description?: string;
+  orderful_x12_path?: string[];
+  orderful_tags?: string[];
+  orderful_note?: string;
+}
+
 export const QuantityUnitOfMeasureDetailsSchema = z
   .enum([
     'assembly', // AY
@@ -93,34 +116,23 @@ export const QuantityUnitOfMeasureDetailsSchema = z
     'unit', // UN
     'vial', // VI
   ])
-  .describe(
-    JSON.stringify({ description: 'Unit of measure for quantity values' }),
-  );
+  .meta({ description: 'Unit of measure for quantity values' });
 
 export const QuantitySchema = z.object({
-  value: z
-    .string()
-    .describe(JSON.stringify({ description: 'Numeric quantity value' })),
-  unitOfMeasure: QuantityUnitOfMeasureDetailsSchema.optional().describe(
-    JSON.stringify({ description: 'Unit of measure for the quantity' }),
-  ),
+  value: z.string().meta({ description: 'Numeric quantity value' }),
+  unitOfMeasure: QuantityUnitOfMeasureDetailsSchema.optional().meta({
+    description: 'Unit of measure for the quantity',
+  }),
 });
 
 export const NoteDetailsSchema = z.object({
   description: z
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Brief description or title of the note' }),
-    ),
-  text: z
-    .array(z.string())
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Array of text lines for the note content',
-      }),
-    ),
+    .meta({ description: 'Brief description or title of the note' }),
+  text: z.array(z.string()).optional().meta({
+    description: 'Array of text lines for the note content',
+  }),
 });
 
 export const ProductIdDetailsSchema = z.object({
@@ -131,10 +143,8 @@ export const ProductIdDetailsSchema = z.object({
       'sku', // SK
       'style', // ST, IT, VA
     ])
-    .describe(JSON.stringify({ description: 'Type of product identifier' })),
-  value: z
-    .string()
-    .describe(JSON.stringify({ description: 'Product identifier value' })),
+    .meta({ description: 'Type of product identifier' }),
+  value: z.string().meta({ description: 'Product identifier value' }),
 });
 
 export const LineItemIdentifiersSchema = z.object({
@@ -147,104 +157,133 @@ export const LineItemIdentifiersSchema = z.object({
   buyerItemNumber: z // BP, IN, CB, SK, PI, IT, PN, ST
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Buyer-assigned item number' })),
+    .meta({ description: 'Buyer-assigned item number' }),
   /** Vendor's primary identifier - If multiple, use the ID required on
    *  return docs or defined as most important */
   vendorItemNumber: z // VA, VC, VN, VP, MG, MF
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Vendor-assigned item number' })),
+    .meta({ description: 'Vendor-assigned item number' }),
   gtin12: z // UP
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'GTIN-12 (UPC-A) barcode' })),
+    .meta({ description: 'GTIN-12 (UPC-A) barcode' }),
   gtin13: z // EN
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'GTIN-13 (EAN) barcode' })),
+    .meta({ description: 'GTIN-13 (EAN) barcode' }),
   gtin14: z // UK
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'GTIN-14 (ITF-14) case code barcode' }),
-    ),
+    .meta({ description: 'GTIN-14 (ITF-14) case code barcode' }),
   caseCode: z // UI, UN, UA, UB
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Case code identifier' })),
+    .meta({ description: 'Case code identifier' }),
   drugCode: z // N1, N2, N3, N4, ND
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'National Drug Code (NDC)' })),
+    .meta({ description: 'National Drug Code (NDC)' }),
   standardBookNumber: z // IB
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'ISBN or standard book number' })),
+    .meta({ description: 'ISBN or standard book number' }),
   buyerItemIds: z // CB, SK, ST, IT
     .array(ProductIdDetailsSchema)
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Additional buyer product identifiers' }),
-    ),
+    .meta({ description: 'Additional buyer product identifiers' }),
   vendorItemIds: z // VC, MG, VA, MF
     .array(ProductIdDetailsSchema)
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Additional vendor product identifiers' }),
-    ),
+    .meta({ description: 'Additional vendor product identifiers' }),
 });
 
 export const ProductAttributeDetailsSchema = z.object({
   description: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'General product description' })), // PID05 when PID02 = 08 or when PID02 is not used and it's clearly the product description
+    .meta({ description: 'General product description' }), // PID05 when PID02 = 08 or when PID02 is not used and it's clearly the product description
   /** Use code when it's obvious it's a structured code. Use description when not */
+  shortDescription: z
+    .string()
+    .optional()
+    .describe(JSON.stringify({ description: 'Short product description' })), // PO106/08.. = PD
   colorCode: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Color code identifier' })), // PO106/08.. = BO/CM/VE
+    .meta({ description: 'Color code identifier' }), // PO106/08.. = BO/CM/VE
   colorDescription: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Color description text' })), // PID05(PID02 = 73/75)
-  sizeCode: z
-    .string()
-    .optional()
-    .describe(JSON.stringify({ description: 'Size code identifier' })), // PO106/08.. = IZ, SM, SZ
+    .meta({ description: 'Color description text' }), // PID05(PID02 = 73/75)
+  sizeCode: z.string().optional().meta({ description: 'Size code identifier' }), // PO106/08.. = IZ, SM, SZ
   sizeDescription: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Size description text' })), // PID05(PID02 = 74/91)
+    .meta({ description: 'Size description text' }), // PID05(PID02 = 74/91)
   materialCode: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Material code identifier' })), // PO106/08.. = KJ
+    .meta({ description: 'Material code identifier' }), // PO106/08.. = KJ
   materialDescription: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Material description text' })), // PID05(PID02=78/92/AH)
+    .meta({ description: 'Material description text' }), // PID05(PID02=78/92/AH)
+  materialAttributes: z
+    .object({
+      type: z
+        .string()
+        .optional()
+        .meta({ description: 'Material type or classification' }),
+      annealMethod: z
+        .string()
+        .optional()
+        .meta({ description: 'Annealing method applied to the material' }),
+      temper: z.string().optional().meta({
+        description:
+          'Heat treatment or mechanical processing state of the material',
+      }),
+      finish: z.string().optional().meta({
+        description: 'Surface finish or texture applied to the material',
+      }),
+      outerCoating: z
+        .string()
+        .optional()
+        .meta({ description: 'Outer surface coating or plating' }),
+      innerCoating: z
+        .string()
+        .optional()
+        .meta({ description: 'Inner surface coating or plating' }),
+      surfaceProtection: z
+        .string()
+        .optional()
+        .meta({ description: 'Surface protection method or specification' }),
+      treatment: z.string().optional().meta({
+        description: 'Chemical or mechanical treatment applied to the material',
+      }),
+      weld: z.string().optional().meta({
+        description: 'Welding specification or classification for the material',
+      }),
+    })
+    .optional(),
   processCode: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Process code identifier' })), // PO106/08.. = PR
+    .meta({ description: 'Process code identifier' }), // PO106/08.. = PR
   processDescription: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Process description text' })), // PID05(PID02=12/PP/PR)
+    .meta({ description: 'Process description text' }), // PID05(PID02=12/PP/PR)
   // Sometimes found in the PID_loop.MEA
   height: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Product height dimension' })),
+    .meta({ description: 'Product height dimension' }),
   length: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Product length dimension' })),
-  width: z
-    .string()
-    .optional()
-    .describe(JSON.stringify({ description: 'Product width dimension' })),
+    .meta({ description: 'Product length dimension' }),
+  width: z.string().optional().meta({ description: 'Product width dimension' }),
   dimensionUOM: z
     .enum([
       'standardCubicFoot', // '5I'
@@ -281,9 +320,7 @@ export const ProductAttributeDetailsSchema = z.object({
       'yard', // 'YD'
     ])
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Unit of measure for product dimensions' }),
-    ),
+    .meta({ description: 'Unit of measure for product dimensions' }),
 });
 
 /** PER Loop */
@@ -305,23 +342,23 @@ export const ContactSchema = z.object({
       'receiving',
       'hazmat',
     ])
-    .describe(JSON.stringify({ description: 'Type of contact' })),
+    .meta({ description: 'Type of contact' }),
   name: z // PER02
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Contact person name' })),
+    .meta({ description: 'Contact person name' }),
   phoneNumber: z // PER 03/05/07 'TE'
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Contact phone number' })),
+    .meta({ description: 'Contact phone number' }),
   faxNumber: z // PER 03/05/07 'FX'
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Contact fax number' })),
+    .meta({ description: 'Contact fax number' }),
   email: z // PER 03/05/07 'EM'
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Contact email address' })),
+    .meta({ description: 'Contact email address' }),
 });
 
 /** N1 loop */
@@ -329,21 +366,19 @@ export const PartySchema = z.object({
   name: z // N102
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Party name or company name' })),
+    .meta({ description: 'Party name or company name' }),
   additionalName1: z // N201
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Additional name line 1' })),
+    .meta({ description: 'Additional name line 1' }),
   additionalName2: z // N202
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Additional name line 2' })),
+    .meta({ description: 'Additional name line 2' }),
   identificationCode: z // N104
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Party identification code value' }),
-    ),
+    .meta({ description: 'Party identification code value' }),
   /** N103: Codes 91 and 92 are specific to the direction of the transaction.
    *  Retail Example: For the 850 92 maps to sender and 91 maps to receiver.
    *    For the 856, 810 - sender maps to 91 and receiver maps to 92
@@ -367,49 +402,47 @@ export const PartySchema = z.object({
       'globalLocationId', // UL
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Type of identification code' })),
+    .meta({ description: 'Type of identification code' }),
   addressLine1: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Street address line 1' })),
+    .meta({ description: 'Street address line 1' }),
   addressLine2: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Street address line 2' })),
+    .meta({ description: 'Street address line 2' }),
   addressLine3: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Street address line 3' })),
+    .meta({ description: 'Street address line 3' }),
   addressLine4: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Street address line 4' })),
+    .meta({ description: 'Street address line 4' }),
   city: z // N401
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'City name' })),
+    .meta({ description: 'City name' }),
   stateOrProvinceCode: z // N402
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'State or province code' })),
+    .meta({ description: 'State or province code' }),
   postalCode: z // N403
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Postal or ZIP code' })),
+    .meta({ description: 'Postal or ZIP code' }),
   countryCode: z // N404
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Country code (ISO)' })),
+    .meta({ description: 'Country code (ISO)' }),
   zoneType: z // N406 / N405 = ZN
     .enum(['residential', 'commercial'])
     .optional()
-    .describe(JSON.stringify({ description: 'Address zone type' })),
+    .meta({ description: 'Address zone type' }),
   contacts: z
     .array(ContactSchema)
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Contact persons for this party' }),
-    ),
+    .meta({ description: 'Contact persons for this party' }),
 });
 
 /**
@@ -439,7 +472,7 @@ export const PaymentTermsSchema = z.object({
       'mutuallyDefined', // ZZ, 14
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Type of payment terms' })),
+    .meta({ description: 'Type of payment terms' }),
   basisDate: z
     .enum([
       'invoiceDate',
@@ -454,58 +487,44 @@ export const PaymentTermsSchema = z.object({
       'effectiveDate',
     ])
     .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Date basis for calculating payment terms',
-      }),
-    ),
+    .meta({
+      description: 'Date basis for calculating payment terms',
+    }),
   discountPercent: z
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Discount percentage if paid early' }),
-    ),
+    .meta({ description: 'Discount percentage if paid early' }),
   discountDaysDue: z
     .number()
     .int()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Number of days to qualify for discount' }),
-    ),
-  discountDueDate: z
-    .string()
-    .date()
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Date by which payment must be made for discount',
-      }),
-    ),
+    .meta({ description: 'Number of days to qualify for discount' }),
+  discountDueDate: z.string().date().optional().meta({
+    description: 'Date by which payment must be made for discount',
+  }),
   dayOfMonth: z
     .number()
     .int()
     .optional()
-    .describe(JSON.stringify({ description: 'Day of month for payment' })),
+    .meta({ description: 'Day of month for payment' }),
   netDaysDue: z
     .number()
     .int()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Number of days until payment is due' }),
-    ),
+    .meta({ description: 'Number of days until payment is due' }),
   netDueDate: z
     .string()
     .date()
     .optional()
-    .describe(JSON.stringify({ description: 'Date when payment is due' })),
+    .meta({ description: 'Date when payment is due' }),
   discountAmount: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Fixed discount amount' })),
+    .meta({ description: 'Fixed discount amount' }),
   description: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Description of payment terms' })),
+    .meta({ description: 'Description of payment terms' }),
   paymentMethodType: z
     .enum([
       'check',
@@ -516,38 +535,32 @@ export const PaymentTermsSchema = z.object({
       'directPayOthers',
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Method of payment' })),
+    .meta({ description: 'Method of payment' }),
 });
 
 export const CurrencyDetailsSchema = z.object({
   currencyCode: z
     .string()
-    .describe(
-      JSON.stringify({ description: 'ISO currency code (e.g., USD, EUR)' }),
-    ),
+    .meta({ description: 'ISO currency code (e.g., USD, EUR)' }),
   exchangeRate: z
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Exchange rate for currency conversion' }),
-    ),
+    .meta({ description: 'Exchange rate for currency conversion' }),
 });
 
 export const RoutingDetailsSchema = z.object({
   sequenceType: z // TD501
     .enum(['origin', '1stAfterOrigin', '4thAfterOrigin', 'haulage'])
     .optional()
-    .describe(JSON.stringify({ description: 'Sequence in the routing chain' })),
+    .meta({ description: 'Sequence in the routing chain' }),
   standardCarrierAlphaCode: z // TD503 when TD502 = 2 (SCAC)
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'SCAC code identifying the carrier' }),
-    ),
+    .meta({ description: 'SCAC code identifying the carrier' }),
   customCarrierCode: z // TD503 = 92, ZZ and it's clear the TD503 is identifying the carrier
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Custom carrier identifier' })),
+    .meta({ description: 'Custom carrier identifier' }),
   transportationMethod: z
     .enum([
       'air', // A
@@ -571,7 +584,7 @@ export const RoutingDetailsSchema = z.object({
       'mutuallyDefined',
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Method of transportation' })),
+    .meta({ description: 'Method of transportation' }),
   locationType: z // TD507
     .enum([
       'inStore', // IS
@@ -583,19 +596,15 @@ export const RoutingDetailsSchema = z.object({
       'mutuallyDefined',
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Type of routing location' })),
+    .meta({ description: 'Type of routing location' }),
   location: z
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Routing location identifier or name' }),
-    ),
+    .meta({ description: 'Routing location identifier or name' }),
   description: z // TD505 routing description
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Description of routing details' }),
-    ),
+    .meta({ description: 'Description of routing details' }),
   serviceLevel: z
     .enum([
       'deliveryConfirmation', // DC
@@ -629,7 +638,7 @@ export const RoutingDetailsSchema = z.object({
       'threeDay', // 3D
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Service level for shipping' })),
+    .meta({ description: 'Service level for shipping' }),
   orderStatus: z
     .enum([
       'shipCompleteOnDate', // CC
@@ -647,7 +656,7 @@ export const RoutingDetailsSchema = z.object({
       'stopOff', // ST
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Order shipping status' })),
+    .meta({ description: 'Order shipping status' }),
   transitDirectionType: z
     .enum([
       'buyerToSeller',
@@ -659,16 +668,16 @@ export const RoutingDetailsSchema = z.object({
       'mutuallyDefined',
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Direction of transit' })),
+    .meta({ description: 'Direction of transit' }),
   /** These may be sent on the PO but for Outbound we can calculate based on shipDate and deliveryDate */
   transitTimeType: z
     .enum(['calendarDays', 'hours', 'workingDays'])
     .optional()
-    .describe(JSON.stringify({ description: 'Unit for transit time' })),
+    .meta({ description: 'Unit for transit time' }),
   transitTime: z
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Expected transit time value' })),
+    .meta({ description: 'Expected transit time value' }),
 });
 
 /**
@@ -693,25 +702,23 @@ export const CarrierWeightDetailsSchema = z.object({
       'pallet', // PLT
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Form of packaging' })),
+    .meta({ description: 'Form of packaging' }),
   packageMaterial: z // TD101 part 2
     .enum(['corrugated', 'plastic', 'plasticVacuumed', 'standard', 'wood'])
     .optional()
-    .describe(JSON.stringify({ description: 'Material of packaging' })),
+    .meta({ description: 'Material of packaging' }),
   weightUOM: z // TD108
     .enum(['pound', 'kilogram'])
     .optional()
-    .describe(JSON.stringify({ description: 'Unit of measure for weight' })),
+    .meta({ description: 'Unit of measure for weight' }),
   grossWeight: z // TD107 with qualifier 'G' Gross Weight in TD106
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Gross weight including packaging' }),
-    ),
+    .meta({ description: 'Gross weight including packaging' }),
   netWeight: z // TD107 with qualifier 'N' Actual Net Weight in TD106
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Net weight of contents only' })),
+    .meta({ description: 'Net weight of contents only' }),
 });
 
 export const EquipmentDetailsSchema = z.object({
@@ -721,9 +728,7 @@ export const EquipmentDetailsSchema = z.object({
       'trailer', // 'TL'
     ])
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Type of transportation equipment' }),
-    ),
+    .meta({ description: 'Type of transportation equipment' }),
   /**
    * TD302 & TD303 together represent an ID identifying the equipment used by the carrier.
    *
@@ -737,17 +742,13 @@ export const EquipmentDetailsSchema = z.object({
   equipmentId: z // TD302/303. This one might need splitting, but JSONata could probably handle it
     .string()
     .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Equipment identifier (e.g., trailer number)',
-      }),
-    ),
+    .meta({
+      description: 'Equipment identifier (e.g., trailer number)',
+    }),
   sealNumber: z // TD309
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Seal number for security verification' }),
-    ),
+    .meta({ description: 'Seal number for security verification' }),
 });
 
 export const FOBDetailsSchema = z.object({
@@ -771,7 +772,7 @@ export const FOBDetailsSchema = z.object({
       'thirdPartyPay', // TP
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Freight payment method' })),
+    .meta({ description: 'Freight payment method' }),
   locationType: z // FOB01
     .enum([
       'cityAndState', // 'AC'
@@ -782,11 +783,11 @@ export const FOBDetailsSchema = z.object({
       'warehouse', // 'WH'
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Type of FOB location' })),
+    .meta({ description: 'Type of FOB location' }),
   locationDescription: z // FOB02
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Description of FOB location' })),
+    .meta({ description: 'Description of FOB location' }),
   titlePassageType: z // FOB06
     .enum([
       'cityAndState', // 'AC'
@@ -797,21 +798,15 @@ export const FOBDetailsSchema = z.object({
       'warehouse', // 'WH'
     ])
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Type of title passage location' }),
-    ),
+    .meta({ description: 'Type of title passage location' }),
   titlePassageDescription: z // FOB07
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Description of title passage location' }),
-    ),
+    .meta({ description: 'Description of title passage location' }),
   transportationTermsSource: z // FOB04
     .enum(['incoTerms', 'tradeTerms', 'mutuallyDefined'])
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Source of transportation terms' }),
-    ),
+    .meta({ description: 'Source of transportation terms' }),
   transportationTerms: z
     .enum([
       'costAndFreight', // CFR
@@ -840,7 +835,7 @@ export const FOBDetailsSchema = z.object({
       'mutuallyDefined', // ZZZ
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Incoterms or trade terms code' })),
+    .meta({ description: 'Incoterms or trade terms code' }),
   riskOfLoss: z
     .enum([
       'toDestinationBuyer', // BY
@@ -850,12 +845,57 @@ export const FOBDetailsSchema = z.object({
       'mutuallyDefined', // ZZ
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Risk of loss transfer point' })),
+    .meta({ description: 'Risk of loss transfer point' }),
   description: z // FOB09
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Additional FOB description' })),
+    .meta({ description: 'Additional FOB description' }),
 });
+
+export const PalletExchangeSchema = z
+  .enum([
+    'noExchangeOrReturn',
+    'exchange',
+    'return',
+    'customerPurchase',
+    'thirdPartyExchange',
+  ])
+  .meta({
+    description: 'Pallet exchange or return arrangement',
+    orderful_x12_codes: ['1', '2', '3', '4', '5'],
+  });
+
+export const UnitLoadOptionSchema = z
+  .enum([
+    'palletized',
+    'floorStack',
+    'mixed',
+    'slipSheet',
+    'module',
+    'clampable',
+    'bopSheet',
+    'airbagSlipSheetCombo',
+    'cargoQuilt',
+    'shrinkWrap',
+    'loadLock',
+  ])
+  .meta({
+    description:
+      'Unit load configuration option - how the shipment is physically arranged',
+    orderful_x12_codes: [
+      '01',
+      '02',
+      '03',
+      '04',
+      '05',
+      '06',
+      '07',
+      '08',
+      '09',
+      '10',
+      '11',
+    ],
+  });
 
 export const UnitPriceBasisDetailsSchema = z
   .enum([
@@ -882,23 +922,19 @@ export const UnitPriceBasisDetailsSchema = z
     'wholesale', // WH,SW
     'wholesalePerEach', // WE
   ])
-  .describe(
-    JSON.stringify({
-      description: 'Basis on which the unit price is calculated',
-    }),
-  );
+  .meta({
+    description: 'Basis on which the unit price is calculated',
+  });
 
 export const PhysicalDetailsSchema = z.object({
   numberOfUnits: z // PO401, PO414, PAL04
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Number of units in the package' }),
-    ),
+    .meta({ description: 'Number of units in the package' }),
   size: z // PO402
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Size value of the package' })),
+    .meta({ description: 'Size value of the package' }),
   sizeUOM: z // PO403
     .enum([
       'bag', // 'BG'
@@ -922,7 +958,7 @@ export const PhysicalDetailsSchema = z.object({
       'unit', // 'UN'
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Unit of measure for size' })),
+    .meta({ description: 'Unit of measure for size' }),
   packageForm: z // PO404 part1
     .enum([
       'bag', // BAG
@@ -930,13 +966,14 @@ export const PhysicalDetailsSchema = z.object({
       'box', // BOX
       'can', // CAN
       'carton', // CTN
+      'coil', // COL - for industrial materials
       'container', // CNT
       'pallet', // PLT
       'shrinkWrap', // SRW
       'unit', // UNT
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Form of the package' })),
+    .meta({ description: 'Form of the package' }),
   packageMaterial: z // PO404 part 2
     .enum([
       'corrugated', // 25
@@ -946,21 +983,19 @@ export const PhysicalDetailsSchema = z.object({
       'wood', // 94
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Material of the package' })),
+    .meta({ description: 'Material of the package' }),
   weightUOM: z // PO405, PAL06, PAL12
     .enum(['pound', 'kilogram'])
     .optional()
-    .describe(JSON.stringify({ description: 'Unit of measure for weight' })),
+    .meta({ description: 'Unit of measure for weight' }),
   grossWeight: z // PO406, PO047 = 'G', PAL11
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Gross weight including packaging' }),
-    ),
+    .meta({ description: 'Gross weight including packaging' }),
   netWeight: z // PO406, PO047 in ['N','E'], PAL05
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Net weight of contents only' })),
+    .meta({ description: 'Net weight of contents only' }),
   volumeUOM: z // PO409, PAL14
     .enum([
       'standardCubicFoot', // '5I'
@@ -985,23 +1020,23 @@ export const PhysicalDetailsSchema = z.object({
       'quart', // 'QT'
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Unit of measure for volume' })),
+    .meta({ description: 'Unit of measure for volume' }),
   volume: z // PO408, PAL13
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Volume value' })),
+    .meta({ description: 'Volume value' }),
   length: z // PO410, PAL07
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Length dimension' })),
+    .meta({ description: 'Length dimension' }),
   width: z // PO411, PAL08
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Width dimension' })),
+    .meta({ description: 'Width dimension' }),
   height: z // PO412, PAL09
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Height dimension' })),
+    .meta({ description: 'Height dimension' }),
   dimensionUOM: z
     .enum([
       'standardCubicFoot', // '5I'
@@ -1038,13 +1073,11 @@ export const PhysicalDetailsSchema = z.object({
       'yard', // 'YD'
     ])
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Unit of measure for dimensions' }),
-    ),
+    .meta({ description: 'Unit of measure for dimensions' }),
   packageId: z // PO416
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Package identifier' })),
+    .meta({ description: 'Package identifier' }),
 });
 
 export const SublineItemDetailsSchema = z.object({
@@ -1055,27 +1088,23 @@ export const SublineItemDetailsSchema = z.object({
   sublineId: z // SLN01
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Subline item identifier' })),
+    .meta({ description: 'Subline item identifier' }),
   quantity: QuantitySchema.optional() // SLN04, 05
-    .describe(JSON.stringify({ description: 'Quantity for the subline item' })),
+    .meta({ description: 'Quantity for the subline item' }),
   unitCostPrice: z // SLN06
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Unit cost price for the subline item' }),
-    ),
-  unitPriceBasis: UnitPriceBasisDetailsSchema.optional().describe(
-    JSON.stringify({ description: 'Basis for the unit price' }),
-  ),
-  productIds: LineItemIdentifiersSchema.describe( // SLN10..28
-    JSON.stringify({ description: 'Product identifiers for the subline item' }),
-  ),
+    .meta({ description: 'Unit cost price for the subline item' }),
+  unitPriceBasis: UnitPriceBasisDetailsSchema.optional().meta({
+    description: 'Basis for the unit price',
+  }),
+  productIds: LineItemIdentifiersSchema.meta({
+    description: 'Product identifiers for the subline item',
+  }), // SLN10..28
   productAttributes: ProductAttributeDetailsSchema.optional() // PID, MEA, Some PO1 codes
-    .describe(
-      JSON.stringify({
-        description: 'Product attributes for the subline item',
-      }),
-    ),
+    .meta({
+      description: 'Product attributes for the subline item',
+    }),
 });
 
 /**
@@ -1106,25 +1135,19 @@ export const ServicePromotionAllowanceOrChargeSchema = z.object({
       'volume', // I530
       'warehouse', // I570
     ])
-    .describe(JSON.stringify({ description: 'Type of allowance or charge' })),
+    .meta({ description: 'Type of allowance or charge' }),
   amount: z // SAC05
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Fixed amount of allowance or charge' }),
-    ),
+    .meta({ description: 'Fixed amount of allowance or charge' }),
   percent: z // SAC07
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Percentage of allowance or charge' }),
-    ),
+    .meta({ description: 'Percentage of allowance or charge' }),
   percentBasis: z // SAC06
     .enum(['basePrice'])
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Basis for calculating percentage' }),
-    ),
+    .meta({ description: 'Basis for calculating percentage' }),
   methodOfHandling: z
     .enum([
       'collect',
@@ -1133,16 +1156,14 @@ export const ServicePromotionAllowanceOrChargeSchema = z.object({
       'prepaid', // PP
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'How the charge is handled' })),
+    .meta({ description: 'How the charge is handled' }),
   /** SAC15 - Do not use if it's just for generic notes and no amount or percent is
    * used. If the SAC01 is not A or C it's likely just notes.
    */
   description: z
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Description of the allowance or charge' }),
-    ),
+    .meta({ description: 'Description of the allowance or charge' }),
 });
 
 /**
@@ -1153,35 +1174,35 @@ export const TaxDetailsSchema = z.object({
   amount: z // TXI02
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Tax amount' })),
+    .meta({ description: 'Tax amount' }),
   percent: z // TXI03
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Tax percentage rate' })),
+    .meta({ description: 'Tax percentage rate' }),
   taxIdNumber: z // TXI09 or TAX01
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Tax identification number' })),
+    .meta({ description: 'Tax identification number' }),
   locationId: z // TAX03 - Do we need types based on TAX02??
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Tax location identifier' })),
+    .meta({ description: 'Tax location identifier' }),
   exemptionCode: z
     .enum(['exempt', 'notExempt', 'notTaxable'])
     .optional()
-    .describe(JSON.stringify({ description: 'Tax exemption status' })),
+    .meta({ description: 'Tax exemption status' }),
   jurisdictionType: z // TXI04
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Type of tax jurisdiction' })),
+    .meta({ description: 'Type of tax jurisdiction' }),
   jurisdictionCode: z // TXI05
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Tax jurisdiction code' })),
+    .meta({ description: 'Tax jurisdiction code' }),
   assignedId: z // TXI10
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Assigned tax identifier' })),
+    .meta({ description: 'Assigned tax identifier' }),
 });
 
 export const SpecialHandlingDetailsSchema = z.object({
@@ -1226,28 +1247,24 @@ export const SpecialHandlingDetailsSchema = z.object({
       'volatileOrganicCompound', // 'VOC'
     ])
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Type of special handling required' }),
-    ),
+    .meta({ description: 'Type of special handling required' }),
   description: z // TD504
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Description of special handling' }),
-    ),
+    .meta({ description: 'Description of special handling' }),
   materialId: z // TD403 when TD402 = 'D'
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Hazardous material identifier' })),
+    .meta({ description: 'Hazardous material identifier' }),
   materialClass: z // TD403 when TD402 = 'X'
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Hazardous material class' })),
+    .meta({ description: 'Hazardous material class' }),
   // TD405: Y = true, N = false : U or W do not get mapped.
   conditionResponse: z
     .boolean()
     .optional()
-    .describe(JSON.stringify({ description: 'Condition response indicator' })),
+    .meta({ description: 'Condition response indicator' }),
 });
 
 export const DestinationQuantityDetailsSchema = z.object({
@@ -1262,29 +1279,21 @@ export const DestinationQuantityDetailsSchema = z.object({
       'globalLocationId', // UL
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Type of location identifier' })),
+    .meta({ description: 'Type of location identifier' }),
   unitOfMeasure: QuantityUnitOfMeasureDetailsSchema.optional() // SDQ01
-    .describe(
-      JSON.stringify({ description: 'Unit of measure for quantities' }),
-    ),
+    .meta({ description: 'Unit of measure for quantities' }),
   quantityByLocation: z
     .array(
       z.object({
         destinationId: z
           .string()
-          .describe(
-            JSON.stringify({ description: 'Destination location identifier' }),
-          ),
+          .meta({ description: 'Destination location identifier' }),
         quantity: z
           .string()
-          .describe(
-            JSON.stringify({ description: 'Quantity for this destination' }),
-          ),
+          .meta({ description: 'Quantity for this destination' }),
       }),
     )
-    .describe(
-      JSON.stringify({ description: 'Quantity breakdown by destination' }),
-    ),
+    .meta({ description: 'Quantity breakdown by destination' }),
 });
 
 export const PricingInformationDetailsSchema = z.object({
@@ -1298,18 +1307,18 @@ export const PricingInformationDetailsSchema = z.object({
       'purchase', // PUR
     ])
     .optional()
-    .describe(JSON.stringify({ description: 'Type of price' })),
+    .meta({ description: 'Type of price' }),
   unitPrice: z // CTP03, CTB05
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Unit price value' })),
+    .meta({ description: 'Unit price value' }),
   unitPriceBasis: UnitPriceBasisDetailsSchema.optional() // CTP09
-    .describe(JSON.stringify({ description: 'Basis for the unit price' })),
+    .meta({ description: 'Basis for the unit price' }),
   /** CTP11 (Multiple Price Quantity): The number of units that the CTP03 unitPrice applies to. */
   quantityPerUnitPrice: z // CTP11
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Quantity per unit price' })),
+    .meta({ description: 'Quantity per unit price' }),
 });
 
 export const PackagingMarkingDetailsSchema = z.object({
@@ -1326,41 +1335,20 @@ export const PackagingMarkingDetailsSchema = z.object({
       'wrappingMaterial', // WM
     ])
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Type of packaging characteristic' }),
-    ),
+    .meta({ description: 'Type of packaging characteristic' }),
   agencyType: z // PKG03
     .enum(['uniformCodeCouncil']) // FC
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Agency defining the packaging standard' }),
-    ),
+    .meta({ description: 'Agency defining the packaging standard' }),
   descriptionType: z // PKG04
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Type of description' })),
+    .meta({ description: 'Type of description' }),
   description: z // PKG05
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Packaging description' })),
-  unitLoadOption: z
-    .enum([
-      'palletized', // 01
-      'floorStack', // 02
-      'mixed', // 03
-      'slipSheet', // 04
-      'module', // 05
-      'clampable', // 06
-      'bopSheet', // 07
-      'airbagSlipsheetCombo', // 08
-      'CargoQuilt', // 09
-      'shrinkWrap', // 10
-      'loadLock', // 11
-    ])
-    .optional()
-    .describe(
-      JSON.stringify({ description: 'Unit load configuration option' }),
-    ),
+    .meta({ description: 'Packaging description' }),
+  unitLoadOption: UnitLoadOptionSchema.optional(),
 });
 
 /** CSH - Could be used for CTB
@@ -1381,21 +1369,19 @@ export const ConditionsAndRestrictionsDetailsSchema = z.object({
       'speed', // Target BEG/BCH S
     ])
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Type of order condition or restriction' }),
-    ),
+    .meta({ description: 'Type of order condition or restriction' }),
   action: z // CSH02
     .enum(['confirm', 'holdUntilReleased'])
     .optional()
-    .describe(JSON.stringify({ description: 'Action to take on the order' })),
+    .meta({ description: 'Action to take on the order' }),
   services: z // CSH07
     .enum(['oneDayService', 'twoDayService'])
     .optional()
-    .describe(JSON.stringify({ description: 'Service level requirement' })),
+    .meta({ description: 'Service level requirement' }),
   maxOrderValue: z // CSH03 - Convert to N2 format
     .string()
     .optional()
-    .describe(JSON.stringify({ description: 'Maximum order value limit' })),
+    .meta({ description: 'Maximum order value limit' }),
 });
 
 /** YNQ - Yes/No Question */

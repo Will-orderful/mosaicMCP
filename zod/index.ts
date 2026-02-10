@@ -2,11 +2,12 @@
  * Copyright © Orderful Inc.
  */
 
-import { jsonDescription, zodToJsonSchema } from 'zod-to-json-schema';
+import { z } from 'zod';
 import { PoAckSchema } from './poAck.zod';
 import { InvoiceSchema } from './invoice.zod';
 import { PurchaseOrderSchema } from './po.zod';
 import { ShipNoticeSchema } from './asn.zod';
+import { WarehouseShippingOrderSchema } from './warehouseShippingOrder.zod';
 
 /**
  * Custom JSON Schema keywords used by simplified schemas.
@@ -14,6 +15,10 @@ import { ShipNoticeSchema } from './asn.zod';
  */
 export enum SimplifiedSchemaKeyword {
   Tags = 'orderful_tags',
+  X12Codes = 'orderful_x12_codes',
+  X12Path = 'orderful_x12_path',
+  Note = 'orderful_note',
+  EnumMeta = 'orderful_enum_meta',
 }
 
 export const simplifiedSchemasConfig = [
@@ -23,39 +28,36 @@ export const simplifiedSchemasConfig = [
     description:
       'A simplified version of the purchase order acknowledgment document',
     compatibleTransactionTypes: ['855_PURCHASE_ORDER_ACKNOWLEDGMENT'],
-    definition: zodToJsonSchema(PoAckSchema, {
-      name: 'PurchaseOrderAcknowledgmentSchema',
-      postProcess: jsonDescription,
-    }),
+    definition: z.toJSONSchema(PoAckSchema, { target: 'draft-07' }),
   },
   {
     id: 'SIMPLIFIED_PO',
     name: 'Simplified Purchase Order',
     description: 'A simplified version of the purchase order',
     compatibleTransactionTypes: ['850_PURCHASE_ORDER'],
-    definition: zodToJsonSchema(PurchaseOrderSchema, {
-      name: 'PurchaseOrderSchema',
-      postProcess: jsonDescription,
-    }),
+    definition: z.toJSONSchema(PurchaseOrderSchema, { target: 'draft-07' }),
   },
   {
     id: 'SIMPLIFIED_ASN',
     name: 'Simplified Advance Ship Notice',
     description: 'A simplified version of the advance ship notice',
     compatibleTransactionTypes: ['856_SHIP_NOTICE_MANIFEST'],
-    definition: zodToJsonSchema(ShipNoticeSchema, {
-      name: 'AdvanceShipNoticeSchema',
-      postProcess: jsonDescription,
-    }),
+    definition: z.toJSONSchema(ShipNoticeSchema, { target: 'draft-07' }),
   },
   {
     id: 'SIMPLIFIED_INVOICE',
     name: 'Simplified Invoice',
     description: 'A simplified version of the invoice',
     compatibleTransactionTypes: ['810_INVOICE'],
-    definition: zodToJsonSchema(InvoiceSchema, {
-      name: 'InvoiceSchema',
-      postProcess: jsonDescription,
+    definition: z.toJSONSchema(InvoiceSchema, { target: 'draft-07' }),
+  },
+  {
+    id: 'SIMPLIFIED_WAREHOUSE_SHIPPING_ORDER',
+    name: 'Simplified Warehouse Shipping Order',
+    description: 'A simplified version of the warehouse shipping order (940)',
+    compatibleTransactionTypes: ['940_WAREHOUSE_SHIPPING_ORDER'],
+    definition: z.toJSONSchema(WarehouseShippingOrderSchema, {
+      target: 'draft-07',
     }),
   },
 ];

@@ -29,137 +29,124 @@ export const ReferenceDetailSchema = z.object({
   value: z
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'The reference identifier value' }),
-    ),
-  description: z
-    .string()
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Additional description or context for the reference',
-      }),
-    ),
+    .meta({ description: 'The reference identifier value' }),
+  description: z.string().optional().meta({
+    description: 'Additional description or context for the reference',
+  }),
 });
 
 export const PurchaseOrderReferencesSchema = z.object({
   /** REF* 11, CR */
-  accountNumber: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({
-      description: 'Account number or credit reference for the order',
-    }),
-  ),
+  accountNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Account number or credit reference for the order',
+  }),
   /** REF*AR */
-  arrivalCode: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({
-      description: 'Code indicating arrival information or instructions',
-    }),
-  ),
+  arrivalCode: ReferenceDetailSchema.optional().meta({
+    description: 'Code indicating arrival information or instructions',
+  }),
   /** REF*AN */
-  associatedPurchaseOrderNumber: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({ description: 'Related or parent purchase order number' }),
-  ),
+  associatedPurchaseOrderNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Related or parent purchase order number',
+  }),
   /** REF*CNO, CS for Macy's */
-  reservationNumber: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({
-      description: 'Reservation number',
-    }),
-  ),
+  reservationNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Reservation number',
+  }),
   /** REF*CO */
-  customerOrderNumber: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({
-      description: 'Customer-assigned order number for tracking',
-    }),
-  ),
+  customerOrderNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Customer-assigned order number for tracking',
+  }),
   /** REF*KK */
-  deliveryReference: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({
-      description: 'Reference number for delivery coordination',
-    }),
-  ),
+  deliveryReference: ReferenceDetailSchema.optional().meta({
+    description: 'Reference number for delivery coordination',
+  }),
   /** REF*19 */
-  divisionId: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({
-      description: 'Identifier for the business division placing the order',
-    }),
-  ),
+  divisionId: ReferenceDetailSchema.optional().meta({
+    description: 'Identifier for the business division placing the order',
+  }),
   /** REF*DP */
-  departmentNumber: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({
-      description: 'Department number within the buying organization',
-    }),
-  ),
+  departmentNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Department number within the buying organization',
+  }),
+  /** REF*F9 */
+  freightPayerReference: ReferenceDetailSchema.optional().meta({
+    description: 'Freight payer reference number',
+  }),
   /** REF*[IT] */
-  internalCustomerNumber: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({
-      description: 'Internal customer identifier used by the buyer',
-    }),
-  ),
+  internalCustomerNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Internal customer identifier used by the buyer',
+  }),
   /** REF*[IA, VR] */
-  vendorNumber: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({
-      description: 'Vendor or supplier identifier assigned by the buyer',
-    }),
-  ),
+  vendorNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Vendor or supplier identifier assigned by the buyer',
+  }),
   /** REF*MR */
-  merchandiseTypeCode: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({ description: 'Code classifying the type of merchandise' }),
-  ),
+  merchandiseTypeCode: ReferenceDetailSchema.optional().meta({
+    description: 'Code classifying the type of merchandise',
+  }),
+  /** REF*PR */
+  pricingQuote: ReferenceDetailSchema.optional().meta({
+    description: 'Pricing quote reference number',
+  }),
   /** REF*PD */
-  promotionNumber: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({ description: 'Promotional campaign or deal identifier' }),
-  ),
+  promotionNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Promotional campaign or deal identifier',
+  }),
   /** REF*ST */
-  storeNumber: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({ description: 'Retail store location identifier' }),
-  ),
+  storeNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Retail store location identifier',
+  }),
   /** REF*GK */
-  thirdPartyReferenceNumber: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({
-      description: 'Reference number from a third-party system',
-    }),
-  ),
+  thirdPartyReferenceNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Reference number from a third-party system',
+  }),
   /** REF*WS */
-  warehouseStorageLocation: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({ description: 'Warehouse or storage location identifier' }),
-  ),
+  warehouseStorageLocation: ReferenceDetailSchema.optional().meta({
+    description: 'Warehouse or storage location identifier',
+  }),
 });
 
 export const PurchaseOrderLineReferencesSchema = z.object({
+  /** REF*CT */
+  contractNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Contract number for this line item',
+  }),
+  /** REF*GX */
+  customerOrderLineNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Customer order line number for this line item',
+  }),
+  /** REF*CO */
+  customerOrderNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Customer order number for this line item',
+  }),
   /** REF*CNO, CS for Macy's */
-  reservationNumber: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({
-      description: 'Reservation number for this line item',
-    }),
-  ),
+  reservationNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Reservation number for this line item',
+  }),
   /** REF*19 */
-  divisionId: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({
-      description: 'Business division identifier for this line item',
-    }),
-  ),
+  divisionId: ReferenceDetailSchema.optional().meta({
+    description: 'Business division identifier for this line item',
+  }),
   /** REF*DP */
-  departmentNumber: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({ description: 'Department number for this line item' }),
-  ),
+  departmentNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Department number for this line item',
+  }),
   /** REF*MR */
-  merchandiseTypeCode: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({
-      description: 'Merchandise classification code for this line item',
-    }),
-  ),
+  merchandiseTypeCode: ReferenceDetailSchema.optional().meta({
+    description: 'Merchandise classification code for this line item',
+  }),
+  /** REF*PR */
+  pricingQuote: ReferenceDetailSchema.optional().meta({
+    description: 'Pricing quote reference for this line item',
+  }),
   /** REF*PD */
-  promotionNumber: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({
-      description: 'Promotional campaign identifier for this line item',
-    }),
-  ),
+  promotionNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Promotional campaign identifier for this line item',
+  }),
   /** REF*ST */
-  storeNumber: ReferenceDetailSchema.optional().describe(
-    JSON.stringify({
-      description: 'Store location identifier for this line item',
-    }),
-  ),
+  storeNumber: ReferenceDetailSchema.optional().meta({
+    description: 'Store location identifier for this line item',
+  }),
 });
 
 export const PurchaseOrderDatesSchema = z.object({
@@ -167,91 +154,73 @@ export const PurchaseOrderDatesSchema = z.object({
     .string()
     .date()
     .optional()
-    .describe(
-      JSON.stringify({
-        description:
-          'Date after which the order should be cancelled if not fulfilled',
-      }),
-    ),
+    .meta({
+      description:
+        'Date after which the order should be cancelled if not fulfilled',
+    }),
   customerOrderDate: z // 006, 806
     .string()
     .date()
     .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Date when the customer originally placed the order',
-      }),
-    ),
+    .meta({
+      description: 'Date when the customer originally placed the order',
+    }),
   earliestDeliveryDate: z // 064
     .string()
     .date()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Earliest acceptable date for delivery' }),
-    ),
+    .meta({ description: 'Earliest acceptable date for delivery' }),
   earliestShipDate: z // 037
     .string()
     .date()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Earliest acceptable date for shipment' }),
-    ),
+    .meta({ description: 'Earliest acceptable date for shipment' }),
   latestShipDate: z // 038
     .string()
     .date()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Latest acceptable date for shipment' }),
-    ),
+    .meta({ description: 'Latest acceptable date for shipment' }),
   latestDeliveryDate: z // 063
     .string()
     .date()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Latest acceptable date for delivery' }),
-    ),
+    .meta({ description: 'Latest acceptable date for delivery' }),
   pickupDate: z // 118
     .string()
     .date()
     .optional()
-    .describe(JSON.stringify({ description: 'Scheduled date for pickup' })),
+    .meta({ description: 'Scheduled date for pickup' }),
   promotionStartDate: z // 015
     .string()
     .date()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Start date of the promotional period' }),
-    ),
+    .meta({ description: 'Start date of the promotional period' }),
   /** Can be used on release orders for the original PO date */
   purchaseOrderDate: z // 004
     .string()
     .date()
     .optional()
-    .describe(
-      JSON.stringify({
-        description:
-          'Date of the original purchase order, used on release orders',
-      }),
-    ),
+    .meta({
+      description:
+        'Date of the original purchase order, used on release orders',
+    }),
   requestedDeliveryDate: z // 002, 017
     .string()
     .date()
     .optional()
-    .describe(JSON.stringify({ description: 'Requested date for delivery' })),
+    .meta({ description: 'Requested date for delivery' }),
   requestedShipDate: z // 010
     .string()
     .date()
     .optional()
-    .describe(JSON.stringify({ description: 'Requested date for shipment' })),
+    .meta({ description: 'Requested date for shipment' }),
   requestedDeliveryWeekOfDate: z // 077, 078
     .string()
     .date()
     .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Week during which delivery is requested',
-      }),
-    ),
+    .meta({
+      description: 'Week during which delivery is requested',
+    }),
 });
 
 export const PaperworkDetailSchema = z.object({
@@ -267,58 +236,34 @@ export const PaperworkDetailSchema = z.object({
       'materialCertification', // CP
     ])
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Type of report or document required' }),
-    ),
+    .meta({ description: 'Type of report or document required' }),
   /** PWK02 */
-  reportTransmissionType: z
-    .enum(['withShipmentPackage'])
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Method by which the report should be transmitted',
-      }),
-    ),
+  reportTransmissionType: z.enum(['withShipmentPackage']).optional().meta({
+    description: 'Method by which the report should be transmitted',
+  }),
   /** PWK03 */
-  copiesNeeded: z
-    .number()
-    .int()
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Number of copies of the document required',
-      }),
-    ),
+  copiesNeeded: z.number().int().optional().meta({
+    description: 'Number of copies of the document required',
+  }),
   /** PWK06: PWK05=LE */
   isoLanguageCode: z
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'ISO language code for the document' }),
-    ),
+    .meta({ description: 'ISO language code for the document' }),
   /** PWK06: PWK05=UR */
   url: z
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'URL where the document can be accessed' }),
-    ),
+    .meta({ description: 'URL where the document can be accessed' }),
   /** PWK08 */
   action: z
     .enum(['generate'])
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Action to be taken with the paperwork' }),
-    ),
+    .meta({ description: 'Action to be taken with the paperwork' }),
   /** PWK07 */
-  description: z
-    .string()
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Description or additional details about the paperwork',
-      }),
-    ),
+  description: z.string().optional().meta({
+    description: 'Description or additional details about the paperwork',
+  }),
 });
 
 /**
@@ -328,522 +273,352 @@ export const PaperworkDetailSchema = z.object({
  */
 export const PurchaseOrderNotesSchema = z.object({
   /** Generic notes or standard legal agreements */
-  general: NoteDetailsSchema.optional().describe(
-    JSON.stringify({
-      description: 'Generic notes or standard legal agreements',
-    }),
-  ),
+  general: NoteDetailsSchema.optional().meta({
+    description: 'Generic notes or standard legal agreements',
+  }),
   /** CTB02(CTB01 = OR) or MSG/MTX when the spec is clear */
-  orderInstructions: NoteDetailsSchema.optional().describe(
-    JSON.stringify({
-      description: 'Special instructions for processing the order',
-    }),
-  ),
+  orderInstructions: NoteDetailsSchema.optional().meta({
+    description: 'Special instructions for processing the order',
+  }),
   /** CTB02(CTB01 = SR) or MSG/MTX when the spec is clear */
-  shippingInstructions: NoteDetailsSchema.optional().describe(
-    JSON.stringify({
-      description: 'Special instructions for shipping the order',
-    }),
-  ),
+  shippingInstructions: NoteDetailsSchema.optional().meta({
+    description: 'Special instructions for shipping the order',
+  }),
   /** A message for the recipient, typically used in gift orders. Mainly found in dropship orders. */
-  giftMessage: NoteDetailsSchema.optional().describe(
-    JSON.stringify({
-      description:
-        'Message for the recipient, typically used in gift or dropship orders',
-    }),
-  ),
+  giftMessage: NoteDetailsSchema.optional().meta({
+    description:
+      'Message for the recipient, typically used in gift or dropship orders',
+  }),
   /** Message that is printed on the packing slip. Often contains a code that could be mapped to text. */
-  packingSlipMessage: NoteDetailsSchema.optional().describe(
-    JSON.stringify({
-      description: 'Message to be printed on the packing slip',
-    }),
-  ),
+  packingSlipMessage: NoteDetailsSchema.optional().meta({
+    description: 'Message to be printed on the packing slip',
+  }),
 });
 
 /** TXI */
 export const PurchaseOrderTaxesSchema = z.object({
   /** TXI01 'CP' */
-  countyTax: TaxDetailsSchema.optional().describe(
-    JSON.stringify({ description: 'County-level tax information' }),
-  ),
+  countyTax: TaxDetailsSchema.optional().meta({
+    description: 'County-level tax information',
+  }),
   /** For TAX segment with no tax type or TXI01 = OH, TX */
-  generalTaxInformation: TaxDetailsSchema.optional().describe(
-    JSON.stringify({
-      description: 'General tax information when no specific tax type applies',
-    }),
-  ),
+  generalTaxInformation: TaxDetailsSchema.optional().meta({
+    description: 'General tax information when no specific tax type applies',
+  }),
   /** TXI01 'GS', 'VA' */
-  goodsAndServicesTax: TaxDetailsSchema.optional().describe(
-    JSON.stringify({
-      description:
-        'Goods and services tax (GST) or value-added tax (VAT) information',
-    }),
-  ),
+  goodsAndServicesTax: TaxDetailsSchema.optional().meta({
+    description:
+      'Goods and services tax (GST) or value-added tax (VAT) information',
+  }),
   /** TXI01 'BE' */
-  harmonizedSalesTax: TaxDetailsSchema.optional().describe(
-    JSON.stringify({ description: 'Harmonized sales tax (HST) information' }),
-  ),
+  harmonizedSalesTax: TaxDetailsSchema.optional().meta({
+    description: 'Harmonized sales tax (HST) information',
+  }),
   /** TXI01 'T1' */
-  preThresholdTax: TaxDetailsSchema.optional().describe(
-    JSON.stringify({ description: 'Tax applied before a threshold amount' }),
-  ),
+  preThresholdTax: TaxDetailsSchema.optional().meta({
+    description: 'Tax applied before a threshold amount',
+  }),
   /** TXI01 'T2' */
-  postThresholdTax: TaxDetailsSchema.optional().describe(
-    JSON.stringify({ description: 'Tax applied after a threshold amount' }),
-  ),
+  postThresholdTax: TaxDetailsSchema.optional().meta({
+    description: 'Tax applied after a threshold amount',
+  }),
   /** TXI01 'SP' - PST/QST tax */
-  stateProvincialTax: TaxDetailsSchema.optional().describe(
-    JSON.stringify({
-      description: 'State or provincial sales tax (PST/QST) information',
-    }),
-  ),
+  stateProvincialTax: TaxDetailsSchema.optional().meta({
+    description: 'State or provincial sales tax (PST/QST) information',
+  }),
   /** TXI01 'SL', 'LS' */
-  localTax: TaxDetailsSchema.optional().describe(
-    JSON.stringify({ description: 'Local tax information' }),
-  ),
+  localTax: TaxDetailsSchema.optional().meta({
+    description: 'Local tax information',
+  }),
 });
 
 export const PurchaseOrderLineItemSchema = z.object({
   purchaseOrderLineId: z // PO101
     .string()
     .optional()
-    .describe(
-      JSON.stringify({
-        description:
-          'Unique identifier for the line item within the purchase order. Usually a simple counter, this number should be kept consistent when referencing a specific line item on return documents.',
-      }),
-    ),
-  quantity: QuantitySchema.optional().describe(
-    JSON.stringify({ description: 'Quantity ordered for this line item' }),
-  ),
+    .meta({
+      description:
+        'Unique identifier for the line item within the purchase order. Usually a simple counter, this number should be kept consistent when referencing a specific line item on return documents.',
+    }),
+  quantity: QuantitySchema.optional().meta({
+    description: 'Quantity ordered for this line item',
+  }),
   unitCostPrice: z // PO104
     .string()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Unit price or cost for the item' }),
-    ),
-  unitPriceBasis: UnitPriceBasisDetailsSchema.optional().describe(
-    JSON.stringify({
-      description: 'Basis on which the unit price is calculated',
-    }),
-  ),
-  additionalPricing: z
-    .array(PricingInformationDetailsSchema)
-    .optional()
-    .describe(
-      JSON.stringify({
-        description:
-          'Additional pricing information such as list price or promotional pricing',
-      }),
-    ),
+    .meta({ description: 'Unit price or cost for the item' }),
+  unitPriceBasis: UnitPriceBasisDetailsSchema.optional().meta({
+    description: 'Basis on which the unit price is calculated',
+  }),
+  additionalPricing: z.array(PricingInformationDetailsSchema).optional().meta({
+    description:
+      'Additional pricing information such as list price or promotional pricing',
+  }),
   /** PO1 */
-  productIds: LineItemIdentifiersSchema.describe(
-    JSON.stringify({
-      description:
-        'Product identification codes such as UPC, SKU, or vendor item number',
-    }),
-  ),
+  productIds: LineItemIdentifiersSchema.meta({
+    description:
+      'Product identification codes such as UPC, SKU, or vendor item number',
+  }),
   /** PID, MEA, Some PO1 codes */
-  productAttributes: ProductAttributeDetailsSchema.optional().describe(
-    JSON.stringify({
-      description: 'Product attributes such as color, size, and description',
-    }),
-  ),
+  productAttributes: ProductAttributeDetailsSchema.optional().meta({
+    description: 'Product attributes such as color, size, and description',
+  }),
   /**
    * PO4 When dimensions are included they apply to Pack/outerPack
    * unless multiple iterations are used and it's clearly separated.
    * PO401 has a value or is empty in some cases
    */
-  outerPack: PhysicalDetailsSchema.optional().describe(
-    JSON.stringify({
-      description:
-        'Physical details for the outer packaging (case/carton level)',
-    }),
-  ),
+  outerPack: PhysicalDetailsSchema.optional().meta({
+    description: 'Physical details for the outer packaging (case/carton level)',
+  }),
   /** PO414 has a value */
-  innerPack: PhysicalDetailsSchema.optional().describe(
-    JSON.stringify({ description: 'Physical details for the inner packaging' }),
-  ),
+  innerPack: PhysicalDetailsSchema.optional().meta({
+    description: 'Physical details for the inner packaging',
+  }),
   /** PKG */
   packaging: z
     .array(PackagingMarkingDetailsSchema)
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Packaging and marking requirements' }),
-    ),
+    .meta({ description: 'Packaging and marking requirements' }),
   /** Line level DTM */
-  dates: PurchaseOrderDatesSchema.optional().describe(
-    JSON.stringify({
-      description: 'Date requirements specific to this line item',
-    }),
-  ),
+  dates: PurchaseOrderDatesSchema.optional().meta({
+    description: 'Date requirements specific to this line item',
+  }),
   /** Line level REF */
-  references: PurchaseOrderLineReferencesSchema.optional().describe(
-    JSON.stringify({
-      description: 'Reference numbers specific to this line item',
-    }),
-  ),
+  references: PurchaseOrderLineReferencesSchema.optional().meta({
+    description: 'Reference numbers specific to this line item',
+  }),
   /** SDQ */
-  destinationQuantities: DestinationQuantityDetailsSchema.optional().describe(
-    JSON.stringify({
-      description: 'Quantity distribution across multiple destinations',
-    }),
-  ),
+  destinationQuantities: DestinationQuantityDetailsSchema.optional().meta({
+    description: 'Quantity distribution across multiple destinations',
+  }),
   /** SAC loop */
-  allowances: z
-    .array(ServicePromotionAllowanceOrChargeSchema)
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Allowances or discounts applied to this line item',
-      }),
-    ),
+  allowances: z.array(ServicePromotionAllowanceOrChargeSchema).optional().meta({
+    description: 'Allowances or discounts applied to this line item',
+  }),
   /** SAC loop */
-  charges: z
-    .array(ServicePromotionAllowanceOrChargeSchema)
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Additional charges applied to this line item',
-      }),
-    ),
+  charges: z.array(ServicePromotionAllowanceOrChargeSchema).optional().meta({
+    description: 'Additional charges applied to this line item',
+  }),
   /** AMT: If the Debit flag is used, amount should be negative */
   monetaryAmounts: z
     .object({
       gross: z // AMT01 = '1', 'GB
         .string()
         .optional()
-        .describe(
-          JSON.stringify({
-            description: 'Gross monetary amount for the line item',
-          }),
-        ),
+        .meta({
+          description: 'Gross monetary amount for the line item',
+        }),
       net: z // 'N'
         .string()
         .optional()
-        .describe(
-          JSON.stringify({
-            description: 'Net monetary amount for the line item',
-          }),
-        ),
+        .meta({
+          description: 'Net monetary amount for the line item',
+        }),
     })
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Monetary amounts for the line item' }),
-    ),
+    .meta({ description: 'Monetary amounts for the line item' }),
   /** SLN loop */
-  sublineItems: z
-    .array(SublineItemDetailsSchema)
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Subline items for component or kit details',
-      }),
-    ),
-  notes: PurchaseOrderNotesSchema.optional().describe(
-    JSON.stringify({
-      description: 'Notes and instructions for this line item',
-    }),
-  ),
-  paperwork: z
-    .array(PaperworkDetailSchema)
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Paperwork requirements for this line item',
-      }),
-    ),
+  sublineItems: z.array(SublineItemDetailsSchema).optional().meta({
+    description: 'Subline items for component or kit details',
+  }),
+  notes: PurchaseOrderNotesSchema.optional().meta({
+    description: 'Notes and instructions for this line item',
+  }),
+  paperwork: z.array(PaperworkDetailSchema).optional().meta({
+    description: 'Paperwork requirements for this line item',
+  }),
   conditionsAndRestrictions: z
     .array(ConditionsAndRestrictionsDetailsSchema)
     .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Conditions and restrictions for this line item',
-      }),
-    ),
+    .meta({
+      description: 'Conditions and restrictions for this line item',
+    }),
   carrierDetails: z
     .object({
-      routing: z
-        .array(RoutingDetailsSchema)
-        .optional()
-        .describe(
-          JSON.stringify({
-            description: 'Carrier routing information for this line item',
-          }),
-        ),
-      freeOnBoard: z
-        .array(FOBDetailsSchema)
-        .optional()
-        .describe(
-          JSON.stringify({
-            description: 'FOB (Free on Board) terms for this line item',
-          }),
-        ),
+      routing: z.array(RoutingDetailsSchema).optional().meta({
+        description: 'Carrier routing information for this line item',
+      }),
+      freeOnBoard: z.array(FOBDetailsSchema).optional().meta({
+        description: 'FOB (Free on Board) terms for this line item',
+      }),
     })
     .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Carrier and shipping details for this line item',
-      }),
-    ),
+    .meta({
+      description: 'Carrier and shipping details for this line item',
+    }),
 });
 
 /**
  * Simplified PurchaseOrder schema representing the EDI 850 document
  */
-export const PurchaseOrderSchema = z.object({
-  /** Intended purpose of the purchase order transaction (BEG01) */
-  purpose: z
-    .enum([
-      'original', // '00'
-      'cancellation', // '01'
-      'change', // ['02','03','04']
-      'replace', // '05'
-      'confirmation', // '06'
-    ])
-    .describe(
-      JSON.stringify({
+export const PurchaseOrderSchema = z
+  .object({
+    /** Intended purpose of the purchase order transaction (BEG01) */
+    purpose: z
+      .enum([
+        'original', // '00'
+        'cancellation', // '01'
+        'change', // ['02','03','04']
+        'replace', // '05'
+        'confirmation', // '06'
+      ])
+      .meta({
         description:
           'Intended purpose of the purchase order transaction (e.g., original, change, cancellation)',
       }),
-    ),
-  /** Type of purchase order issued (BEG02) */
-  purchaseOrderType: z
-    .enum([
-      'blanketEstimated', // 'BE'
-      'blanketFirm', // 'BK'
-      'dropship', // 'DS'
-      'release', // 'RL'
-      'rushOrder', // 'RO'
-      'standalone', // 'SA'
-    ])
-    .describe(
-      JSON.stringify({
+    /** Type of purchase order issued (BEG02) */
+    purchaseOrderType: z
+      .enum([
+        'blanketEstimated', // 'BE'
+        'blanketFirm', // 'BK'
+        'confirmation', // 'CF'
+        'containerFloor', // 'CF' (EC UTPOPIA/Furniture)
+        'floorSample', // 'FL' (EC UTPOPIA/Furniture)
+        'dropship', // 'DS'
+        'release', // 'RL'
+        'rushOrder', // 'RO'
+        'standalone', // 'SA'
+      ])
+      .meta({
         description:
           'Type of purchase order issued (e.g., standalone, dropship, release)',
       }),
-    ),
-  /** Unique purchase order number (BEG03) */
-  purchaseOrderNumber: z.string().describe(
-    JSON.stringify({
+    /** Unique purchase order number (BEG03) */
+    purchaseOrderNumber: z.string().meta({
       description: 'Unique purchase order number assigned by the buyer',
     }),
-  ),
-  /** Date the purchase order was issued (BEG05) */
-  purchaseOrderDate: z
-    .string()
-    .date()
-    .describe(
-      JSON.stringify({ description: 'Date the purchase order was issued' }),
-    ),
-  /** BEG06 only if used correctly */
-  contractNumber: z
-    .string()
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Contract number associated with the purchase order',
-      }),
-    ),
-  /** BEG04 */
-  releaseNumber: z
-    .string()
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Release number for blanket or contract orders',
-      }),
-    ),
-  /** BEG07 When used to request a response to the 860 */
-  acknowledgmentType: z
-    .enum([
-      'withDetail', // 'AC'
-      'withExceptionDetail', // 'AE'
-      'productReplenishment', // 'AP'
-      'notRequired', // 'NA'
-    ])
-    .optional()
-    .describe(
-      JSON.stringify({
+    /** Date the purchase order was issued (BEG05) */
+    purchaseOrderDate: z
+      .string()
+      .date()
+      .meta({ description: 'Date the purchase order was issued' }),
+    /** BEG06 only if used correctly */
+    contractNumber: z.string().optional().meta({
+      description: 'Contract number associated with the purchase order',
+    }),
+    /** BEG04 */
+    releaseNumber: z.string().optional().meta({
+      description: 'Release number for blanket or contract orders',
+    }),
+    /** BEG07 When used to request a response to the 860 */
+    acknowledgmentType: z
+      .enum([
+        'withDetail', // 'AC'
+        'withExceptionDetail', // 'AE'
+        'productReplenishment', // 'AP'
+        'notRequired', // 'NA'
+      ])
+      .optional()
+      .meta({
         description: 'Type of acknowledgment requested from the supplier',
       }),
-    ),
-  conditionsAndRestrictions: z
-    .array(ConditionsAndRestrictionsDetailsSchema)
-    .optional()
-    .describe(
-      JSON.stringify({
+    conditionsAndRestrictions: z
+      .array(ConditionsAndRestrictionsDetailsSchema)
+      .optional()
+      .meta({
         description:
           'Order-level conditions and restrictions such as backorder policy',
       }),
-    ),
-  parties: z
-    .object({
-      buyer: PartySchema.optional().describe(
-        JSON.stringify({
+    parties: z
+      .object({
+        buyer: PartySchema.optional().meta({
           description: 'Buying party who is purchasing the product or service',
         }),
-      ),
-      shipTo: PartySchema.optional().describe(
-        JSON.stringify({
+        shipTo: PartySchema.optional().meta({
           description: 'Ship-to location where goods should be delivered',
         }),
-      ),
-      billTo: PartySchema.optional().describe(
-        JSON.stringify({ description: 'Bill-to location for invoicing' }),
-      ),
-      shipFrom: PartySchema.optional().describe(
-        JSON.stringify({
+        billTo: PartySchema.optional().meta({
+          description: 'Bill-to location for invoicing',
+        }),
+        shipFrom: PartySchema.optional().meta({
           description: 'Ship-from location where goods originate',
         }),
-      ),
-      accountsPayable: PartySchema.optional().describe(
-        JSON.stringify({
+        accountsPayable: PartySchema.optional().meta({
           description: 'Accounts payable party for invoice processing',
         }),
-      ),
-      soldTo: PartySchema.optional().describe(
-        JSON.stringify({
+        soldTo: PartySchema.optional().meta({
           description: 'Sold-to party, the entity to whom goods are sold',
         }),
-      ),
-      supplier: PartySchema.optional().describe(
-        JSON.stringify({
+        supplier: PartySchema.optional().meta({
           description: 'Supplier or vendor fulfilling the order',
         }),
-      ),
-    })
-    .optional()
-    .describe(
-      JSON.stringify({
+      })
+      .optional()
+      .meta({
         description:
           'Parties involved in the purchase order transaction. Includes contact information where available',
       }),
-    ),
-  buyersCurrency: CurrencyDetailsSchema.optional().describe(
-    JSON.stringify({
+    buyersCurrency: CurrencyDetailsSchema.optional().meta({
       description: 'Currency used by the buyer for the transaction',
     }),
-  ),
-  sellersCurrency: CurrencyDetailsSchema.optional().describe(
-    JSON.stringify({
+    sellersCurrency: CurrencyDetailsSchema.optional().meta({
       description: 'Currency used by the seller for the transaction',
     }),
-  ),
-  notes: PurchaseOrderNotesSchema.optional().describe(
-    JSON.stringify({ description: 'Notes and instructions for the order' }),
-  ),
-  paperwork: z
-    .array(PaperworkDetailSchema)
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Paperwork and documentation requirements',
-      }),
-    ),
-  packaging: z
-    .array(PackagingMarkingDetailsSchema)
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Packaging and marking requirements for the order',
-      }),
-    ),
-  termsOfSale: PaymentTermsSchema.optional().describe(
-    JSON.stringify({
+    notes: PurchaseOrderNotesSchema.optional().meta({
+      description: 'Notes and instructions for the order',
+    }),
+    paperwork: z.array(PaperworkDetailSchema).optional().meta({
+      description: 'Paperwork and documentation requirements',
+    }),
+    packaging: z.array(PackagingMarkingDetailsSchema).optional().meta({
+      description: 'Packaging and marking requirements for the order',
+    }),
+    termsOfSale: PaymentTermsSchema.optional().meta({
       description: 'Payment terms and conditions for the order',
     }),
-  ),
-  references: PurchaseOrderReferencesSchema.optional().describe(
-    JSON.stringify({
+    references: PurchaseOrderReferencesSchema.optional().meta({
       description: 'Reference numbers associated with the order',
     }),
-  ),
-  dates: PurchaseOrderDatesSchema.optional().describe(
-    JSON.stringify({
+    dates: PurchaseOrderDatesSchema.optional().meta({
       description:
         'Important dates for the order such as purchase order date, ship date, and requested delivery date',
     }),
-  ),
-  carrierDetails: z
-    .object({
-      routing: z
-        .array(RoutingDetailsSchema)
-        .optional()
-        .describe(
-          JSON.stringify({
-            description: 'Carrier routing and transportation method details',
-          }),
-        ),
-      freeOnBoard: z
-        .array(FOBDetailsSchema)
-        .optional()
-        .describe(
-          JSON.stringify({
-            description: 'FOB (Free on Board) terms and conditions',
-          }),
-        ),
-      specialHandling: z
-        .array(SpecialHandlingDetailsSchema)
-        .optional()
-        .describe(
-          JSON.stringify({
-            description: 'Special handling requirements for the shipment',
-          }),
-        ),
-    })
-    .optional()
-    .describe(
-      JSON.stringify({
+    carrierDetails: z
+      .object({
+        routing: z.array(RoutingDetailsSchema).optional().meta({
+          description: 'Carrier routing and transportation method details',
+        }),
+        freeOnBoard: z.array(FOBDetailsSchema).optional().meta({
+          description: 'FOB (Free on Board) terms and conditions',
+        }),
+        specialHandling: z.array(SpecialHandlingDetailsSchema).optional().meta({
+          description: 'Special handling requirements for the shipment',
+        }),
+      })
+      .optional()
+      .meta({
         description: 'Carrier and shipping details for the order',
       }),
-    ),
-  allowances: z
-    .array(ServicePromotionAllowanceOrChargeSchema)
-    .optional()
-    .describe(
-      JSON.stringify({
+    allowances: z
+      .array(ServicePromotionAllowanceOrChargeSchema)
+      .optional()
+      .meta({
         description: 'Allowances or discounts applied to the order',
       }),
-    ),
-  charges: z
-    .array(ServicePromotionAllowanceOrChargeSchema)
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Additional charges applied to the order',
-      }),
-    ),
-  monetaryAmounts: z
-    .object({
-      net: z
-        .string()
-        .optional()
-        .describe(
-          JSON.stringify({ description: 'Net monetary amount for the order' }),
-        ),
-      gross: z
-        .string()
-        .optional()
-        .describe(
-          JSON.stringify({
-            description: 'Gross monetary amount for the order',
-          }),
-        ),
-    })
-    .optional()
-    .describe(
-      JSON.stringify({ description: 'Monetary amounts for the order' }),
-    ),
-  taxes: PurchaseOrderTaxesSchema.optional().describe(
-    JSON.stringify({ description: 'Tax information for the order' }),
-  ),
-  lineItems: z.array(PurchaseOrderLineItemSchema).describe(
-    JSON.stringify({
+    charges: z.array(ServicePromotionAllowanceOrChargeSchema).optional().meta({
+      description: 'Additional charges applied to the order',
+    }),
+    monetaryAmounts: z
+      .object({
+        net: z
+          .string()
+          .optional()
+          .meta({ description: 'Net monetary amount for the order' }),
+        gross: z.string().optional().meta({
+          description: 'Gross monetary amount for the order',
+        }),
+      })
+      .optional()
+      .meta({ description: 'Monetary amounts for the order' }),
+    taxes: PurchaseOrderTaxesSchema.optional().meta({
+      description: 'Tax information for the order',
+    }),
+    lineItems: z.array(PurchaseOrderLineItemSchema).meta({
       description: 'Line items included in the purchase order',
     }),
-  ),
-});
+  })
+  .meta({ title: 'PurchaseOrderSchema' });
 
 export type PurchaseOrder = z.infer<typeof PurchaseOrderSchema>;
 export type PurchaseOrderLineItem = z.infer<typeof PurchaseOrderLineItemSchema>;
