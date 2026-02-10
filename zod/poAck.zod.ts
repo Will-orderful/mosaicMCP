@@ -11,6 +11,7 @@ import {
   ProductAttributeDetailsSchema,
   QuantitySchema,
 } from './shared.zod';
+import { PurchaseOrderReferencesSchema } from './po.zod';
 
 /**
  * Some trading partners - e.g. Target and Walmart - require an internal code value to be sent along with rejected items.
@@ -56,45 +57,33 @@ export const AcknowledgmentStatusReasonCodeSchema = z
     'undeliverableAddress',
     'weather',
   ])
-  .describe(
-    JSON.stringify({
-      description:
-        'Reason code explaining why an item was rejected or backordered',
-    }),
-  );
+  .meta({
+    description:
+      'Reason code explaining why an item was rejected or backordered',
+  });
 
 export const PurchaseOrderAckDatesSchema = z.object({
   purchaseOrderDate: z
     .string()
     .date()
     .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Date the purchase order was issued (x12 850: BEG05)',
-        orderful_tags: ['context'],
-      }),
-    ),
-  estimatedDeliveryDate: z
-    .string()
-    .date()
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Estimated date of delivery to the buyer',
-      }),
-    ), // 017, 067
+    .meta({
+      description: 'Date the purchase order was issued (x12 850: BEG05)',
+      orderful_tags: ['context'],
+    }),
+  estimatedDeliveryDate: z.string().date().optional().meta({
+    description: 'Estimated date of delivery to the buyer',
+  }), // 017, 067
   requestedPickupDate: z
     .string()
     .date()
     .optional()
-    .describe(
-      JSON.stringify({ description: 'Requested date for pickup by carrier' }),
-    ), // 118
+    .meta({ description: 'Requested date for pickup by carrier' }), // 118
   scheduledShipDate: z
     .string()
     .date()
     .optional()
-    .describe(JSON.stringify({ description: 'Scheduled date for shipment' })), // 068
+    .meta({ description: 'Scheduled date for shipment' }), // 068
 });
 
 /** ACK loop - Accepted action */
@@ -102,58 +91,45 @@ export const AcceptedActionSchema = z.object({
   /** ACK01 'IA', 'DR', 'IP', 'IQ', IS */
   status: z
     .literal('accepted')
-    .describe(
-      JSON.stringify({ description: 'Indicates the line item is accepted' }),
-    ),
+    .meta({ description: 'Indicates the line item is accepted' }),
   /** REF or N9-MSG/MTX - Can map the status reason as the N903 if no description is sent */
-  statusNote: NoteDetailsSchema.optional().describe(
-    JSON.stringify({
-      description: 'Additional notes or comments about the acceptance',
-    }),
-  ),
+  statusNote: NoteDetailsSchema.optional().meta({
+    description: 'Additional notes or comments about the acceptance',
+  }),
   /** ACK02/ACK03 */
-  quantity: QuantitySchema.optional().describe(
-    JSON.stringify({ description: 'Quantity being accepted' }),
-  ),
+  quantity: QuantitySchema.optional().meta({
+    description: 'Quantity being accepted',
+  }),
   /** Date with qualifier '068', '010', '080', '083' (e.g. DTM03/DTM02) */
   scheduledShipDate: z
     .string()
     .date()
     .optional()
-    .describe(JSON.stringify({ description: 'Scheduled date for shipment' })),
+    .meta({ description: 'Scheduled date for shipment' }),
   /** Date with qualifier '067' or '017' (e.g. DTM03/DTM02) */
   estimatedDeliveryDate: z
     .string()
     .date()
     .optional()
-    .describe(JSON.stringify({ description: 'Estimated date of delivery' })),
+    .meta({ description: 'Estimated date of delivery' }),
   /** PO104 - Required for price changes */
-  unitCostPrice: z
-    .string()
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Unit price, required when price differs from the order',
-      }),
-    ),
+  unitCostPrice: z.string().optional().meta({
+    description: 'Unit price, required when price differs from the order',
+  }),
   /**
    * ACK01 = 'IS - Usually, the vendorItemNumber or GTIN items would get mapped
    * to either the PO1 or possibly in the N9-MSG/MTX
    */
   substitutedItem: z
     .object({
-      productIds: LineItemIdentifiersSchema.describe(
-        JSON.stringify({
-          description: 'Product identifiers for the substituted item',
-        }),
-      ),
+      productIds: LineItemIdentifiersSchema.meta({
+        description: 'Product identifiers for the substituted item',
+      }),
     })
     .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Details of a substitute item being shipped instead',
-      }),
-    ),
+    .meta({
+      description: 'Details of a substitute item being shipped instead',
+    }),
 });
 
 /** ACK loop - Rejected action */
@@ -161,25 +137,19 @@ export const RejectedActionSchema = z.object({
   /** ACK01 'IR', 'R2' or 'ID' */
   status: z
     .literal('rejected')
-    .describe(
-      JSON.stringify({ description: 'Indicates the line item is rejected' }),
-    ),
+    .meta({ description: 'Indicates the line item is rejected' }),
   /** Could be various sources. For Walmart, REF02 with REF01 qualifier 'TD' Reason for change */
-  statusReasonCode: AcknowledgmentStatusReasonCodeSchema.optional().describe(
-    JSON.stringify({
-      description: 'Reason code explaining why the item was rejected',
-    }),
-  ),
+  statusReasonCode: AcknowledgmentStatusReasonCodeSchema.optional().meta({
+    description: 'Reason code explaining why the item was rejected',
+  }),
   /** REF or N9-MSG/MTX - Can map the status reason as the N903 if no description is sent */
-  statusNote: NoteDetailsSchema.optional().describe(
-    JSON.stringify({
-      description: 'Additional notes or comments about the rejection',
-    }),
-  ),
+  statusNote: NoteDetailsSchema.optional().meta({
+    description: 'Additional notes or comments about the rejection',
+  }),
   /** ACK02/ACK03 */
-  quantity: QuantitySchema.optional().describe(
-    JSON.stringify({ description: 'Quantity being rejected' }),
-  ),
+  quantity: QuantitySchema.optional().meta({
+    description: 'Quantity being rejected',
+  }),
 });
 
 /** ACK loop - Backordered action */
@@ -187,45 +157,27 @@ export const BackorderedActionSchema = z.object({
   /** ACK01 'IB' */
   status: z
     .literal('backordered')
-    .describe(
-      JSON.stringify({ description: 'Indicates the line item is backordered' }),
-    ),
+    .meta({ description: 'Indicates the line item is backordered' }),
   /** Could be various sources. For Walmart, REF02 with REF01 qualifier 'TD' Reason for change */
-  statusReasonCode: AcknowledgmentStatusReasonCodeSchema.optional().describe(
-    JSON.stringify({
-      description: 'Reason code explaining why the item is backordered',
-    }),
-  ),
+  statusReasonCode: AcknowledgmentStatusReasonCodeSchema.optional().meta({
+    description: 'Reason code explaining why the item is backordered',
+  }),
   /** REF or N9-MSG/MTX - Can map the status reason as the N903 if no description is sent */
-  statusNote: NoteDetailsSchema.optional().describe(
-    JSON.stringify({
-      description: 'Additional notes or comments about the backorder',
-    }),
-  ),
+  statusNote: NoteDetailsSchema.optional().meta({
+    description: 'Additional notes or comments about the backorder',
+  }),
   /** ACK02/ACK03 */
-  quantity: QuantitySchema.optional().describe(
-    JSON.stringify({ description: 'Quantity being backordered' }),
-  ),
+  quantity: QuantitySchema.optional().meta({
+    description: 'Quantity being backordered',
+  }),
   /** Date with qualifier '068', '010', '080', '083' (e.g. DTM03/DTM02) */
-  scheduledShipDate: z
-    .string()
-    .date()
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Scheduled date for shipment of backordered items',
-      }),
-    ),
+  scheduledShipDate: z.string().date().optional().meta({
+    description: 'Scheduled date for shipment of backordered items',
+  }),
   /** Date with qualifier '067' or '017' (e.g. DTM03/DTM02) */
-  estimatedDeliveryDate: z
-    .string()
-    .date()
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Estimated delivery date for backordered items',
-      }),
-    ),
+  estimatedDeliveryDate: z.string().date().optional().meta({
+    description: 'Estimated delivery date for backordered items',
+  }),
 });
 
 /** ACK loop - Discriminated union based on status */
@@ -240,30 +192,22 @@ export const LineItemSchema = z.object({
   purchaseOrderLineId: z // PO101
     .string()
     .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Line item identifier from the original purchase order',
-      }),
-    ),
-  productIds: LineItemIdentifiersSchema.describe(
-    JSON.stringify({
-      description:
-        'Product identification codes such as UPC, SKU, or vendor item number',
+    .meta({
+      description: 'Line item identifier from the original purchase order',
     }),
-  ),
+  productIds: LineItemIdentifiersSchema.meta({
+    description:
+      'Product identification codes such as UPC, SKU, or vendor item number',
+  }),
   /** PID */
-  productAttributes: ProductAttributeDetailsSchema.optional().describe(
-    JSON.stringify({
-      description: 'Product attributes such as color, size, and description',
-    }),
-  ),
+  productAttributes: ProductAttributeDetailsSchema.optional().meta({
+    description: 'Product attributes such as color, size, and description',
+  }),
   /** ACK loop */
-  actions: z.array(ActionSchema).describe(
-    JSON.stringify({
-      description:
-        'Actions taken on this line item (accepted, rejected, or backordered)',
-    }),
-  ),
+  actions: z.array(ActionSchema).meta({
+    description:
+      'Actions taken on this line item (accepted, rejected, or backordered)',
+  }),
 });
 
 /**
@@ -272,88 +216,70 @@ export const LineItemSchema = z.object({
  * BAK01 is always required, but based on the guidelines looked at so far
  * can be hard-coded or derived in the JSONata.
  */
-export const PoAckSchema = z.object({
-  purchaseOrderNumber: z.string().describe(
-    // BAK03
-    JSON.stringify({
-      description: 'Purchase order number being acknowledged',
+export const PoAckSchema = z
+  .object({
+    purchaseOrderNumber: z.string().meta({
+      description: 'Purchase order number being acknowledged', // BAK03
     }),
-  ),
-  /**
-   * BAK02 has a lot of possible values under the X12 specification, but most of them boil
-   * down to the PO either being accepted or rejected. The more granular variations aren't
-   * really necessary, e.g.:
-   *
-   * - if one or more items is changed or rejected, and the guideline specifies code
-   *   AE Acknowledge - with exception detail only, then filter out items accepted without changes
-   * - if all items are accepted without changes, and the guideline allows code
-   *   AK Acknowledge - no detail or change, then don't send the line items array
-   * - if the guideline allows codes AC, AD, then use status 'accepted' in the payload and figure
-   *   out the appropriate code based on whether there are changes to any line items
-   */
-  status: z.enum(['accepted', 'rejected']).describe(
-    // BAK02
-    JSON.stringify({
+    /**
+     * BAK02 has a lot of possible values under the X12 specification, but most of them boil
+     * down to the PO either being accepted or rejected. The more granular variations aren't
+     * really necessary, e.g.:
+     *
+     * - if one or more items is changed or rejected, and the guideline specifies code
+     *   AE Acknowledge - with exception detail only, then filter out items accepted without changes
+     * - if all items are accepted without changes, and the guideline allows code
+     *   AK Acknowledge - no detail or change, then don't send the line items array
+     * - if the guideline allows codes AC, AD, then use status 'accepted' in the payload and figure
+     *   out the appropriate code based on whether there are changes to any line items
+     */
+    status: z.enum(['accepted', 'rejected']).meta({
       description:
-        'Overall status of the purchase order acknowledgment (accepted or rejected)',
+        'Overall status of the purchase order acknowledgment (accepted or rejected)', // BAK02
     }),
-  ),
-  /** Could be various sources. For Walmart, REF02 with REF01 qualifier 'TD' Reason for change */
-  statusReasonCode: AcknowledgmentStatusReasonCodeSchema.optional().describe(
-    JSON.stringify({
+    /** Could be various sources. For Walmart, REF02 with REF01 qualifier 'TD' Reason for change */
+    statusReasonCode: AcknowledgmentStatusReasonCodeSchema.optional().meta({
       description:
         'Reason code explaining why the order was rejected, if applicable',
     }),
-  ),
-  /** REF or N9-MSG/MTX - Can map the status reason as the N903 if no description is sent */
-  statusNote: NoteDetailsSchema.optional().describe(
-    JSON.stringify({
+    /** REF or N9-MSG/MTX - Can map the status reason as the N903 if no description is sent */
+    statusNote: NoteDetailsSchema.optional().meta({
       description: 'Additional notes or comments about the acknowledgment',
     }),
-  ),
-  dates: PurchaseOrderAckDatesSchema.optional().describe(
-    JSON.stringify({
+    dates: PurchaseOrderAckDatesSchema.optional().meta({
       description:
         'Important dates such as scheduled ship date and estimated delivery date',
     }),
-  ),
-  parties: z
-    .object({
-      /** N1 segment, SF */
-      shipFrom: PartySchema.optional().describe(
-        JSON.stringify({
+    parties: z
+      .object({
+        /** N1 segment, SF */
+        shipFrom: PartySchema.optional().meta({
           description: 'Ship-from location where goods will originate',
         }),
-      ),
-      /** N1 segment, SU, VN - May be used for supplier contact info */
-      supplier: PartySchema.optional().describe(
-        JSON.stringify({
+        /** N1 segment, SU, VN - May be used for supplier contact info */
+        supplier: PartySchema.optional().meta({
           description: 'Supplier or vendor fulfilling the order',
         }),
-      ),
-    })
-    .optional()
-    .describe(
-      JSON.stringify({
+      })
+      .optional()
+      .meta({
         description:
           'Parties involved in the acknowledgment. Includes contact information where available.',
       }),
-    ),
-  termsOfSale: PaymentTermsSchema.optional().describe(
-    JSON.stringify({
+    termsOfSale: PaymentTermsSchema.optional().meta({
       description: 'Payment terms and conditions',
     }),
-  ),
-  /** PO1 loop */
-  lineItems: z
-    .array(LineItemSchema)
-    .optional()
-    .describe(
-      JSON.stringify({
-        description: 'Line items with their acknowledgment status and details',
-      }),
-    ),
-});
+    /** Header level REF - echoed from the original purchase order */
+    references: PurchaseOrderReferencesSchema.optional().meta({
+      description:
+        'Reference numbers associated with the purchase order being acknowledged',
+    }),
+    /** PO1 loop */
+    lineItems: z.array(LineItemSchema).optional().meta({
+      description: 'Line items with their acknowledgment status and details',
+    }),
+  })
+  .meta({ title: 'PurchaseOrderAcknowledgmentSchema' });
 
 export type SimplifiedPoAck = z.infer<typeof PoAckSchema>;
 export type LineItem = z.infer<typeof LineItemSchema>;
