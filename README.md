@@ -11,14 +11,27 @@ An MCP (Model Context Protocol) server for Orderful's Mosaic transaction APIs wi
 - **get_delivery**: Retrieve delivery details and status
 - **list_inbox_transactions**: Get transactions from specific inboxes
 
+### Composite Transactions (legacy unversioned `/transactions`)
+- **list_transactions**: List composite transactions with filters (direction, business number, type, stream, ISA IDs, statuses, createdAt range)
+- **get_transaction**: Get composite transaction by numeric EDI transaction ID
+- **get_composite_transaction**: Get composite transaction by UUID
+- **get_transaction_errors**: Get integration-payload or validation errors for a composite transaction
+
+> **Auth caveat**: these four endpoints require WEB_ANY bearer-token auth with an acting-org context. Calls authenticated only via `orderful-api-key` return 403. Use the v3 equivalents (`list_transactions_v3`, `get_transaction_v3`) for API-key workflows.
+
 ### V3 API Support
-- **list_relationships_v3**: Retrieves a paginated list of Relationships (V3)
-- **get_organization_me_v3**: Retrieves Organization information for the current user (V3)
-- **convert_data_v3**: Convert between JSON and X12 formats (V3)
-- **list_transactions_v3**: List transactions (V3) with various filters
-- **get_transaction_v3**: Get a specific transaction by ID (V3)
-- **get_transaction_message_v3**: Get the message content for a specific transaction (V3)
-- **generate_label_v3**: Generate shipping labels in PDF or ZPL format (V3)
+- **list_relationships_v3**: Paginated list of trading partner Relationships
+- **get_organization_me_v3**: Your Organization details (ISA IDs, accounts)
+- **list_transactions_v3**: Historical transaction search with filters (date range, stream, sender/receiver ISA, type, business number, validation/delivery/acknowledgment status, reference identifiers)
+- **get_transaction_v3**: Retrieve a single transaction, optionally with `expand=message`
+- **get_transaction_message_v3**: Retrieve the Orderful JSON message payload for a transaction
+- **create_transaction_v3**: V3 create flow with sender/receiver objects (TEST stream only)
+- **create_transaction_raw_v3**: Create a transaction from raw EDI (e.g. raw X12) (TEST stream only)
+- **confirm_delivery_v3**: Batch confirm delivery status (`DELIVERED` / `FAILED`) for one or more transactions
+- **get_transaction_acknowledgment_v3**: Get acknowledgment record for a transaction
+- **set_transaction_acknowledgment_v3**: Set acknowledgment status (`ACCEPTED` / `REJECTED`) with optional error messages
+- **convert_data**: Convert between formats (e.g. raw X12 ↔ Orderful JSON) via `/v3/convert`
+- **generate_label**: Generate a shipping label via `/v3/labels`
 
 ### Schema Understanding
 - **Purchase Order Schema**: Detailed Zod schema for EDI 850 Purchase Order structure
@@ -380,11 +393,20 @@ generate_label_v3({
 ### V3 API Endpoints
 - `GET /v3/relationships` - List relationships
 - `GET /v3/organizations/me` - Get own organization details
-- `POST /v3/convert` - Convert data between JSON and X12
-- `GET /v3/transactions` - List transactions (V3)
-- `GET /v3/transactions/{transactionId}` - Get a specific transaction (V3)
-- `GET /v3/transactions/{transactionId}/message` - Get transaction message (V3)
-- `POST /v3/labels` - Generate shipping label (V3)
+- `GET /v3/transactions` - List/search transactions
+- `GET /v3/transactions/{transactionId}` - Get a transaction
+- `GET /v3/transactions/{transactionId}/message` - Get transaction message
+- `POST /v3/transactions` - Create a transaction (V3)
+- `POST /v3/transactions/raw` - Create from raw EDI
+- `POST /v3/transactions/confirm-delivery` - Batch confirm delivery
+- `GET /v3/transactions/{transactionId}/acknowledgment` - Get acknowledgment
+- `POST /v3/transactions/{transactionId}/acknowledgment` - Set acknowledgment
+- `POST /v3/convert` - Convert data between formats
+- `POST /v3/labels` - Generate shipping label
+
+> **Note on `list_transactions_v3` date filter**: the `createdAt` query uses interval notation `[startISO,endISO)`. Example: `createdAt=[2026-04-15T00:00:00Z,2026-05-15T23:59:59Z)`.
+
+> **Safety**: `create_transaction`, `create_transaction_v3`, and `create_transaction_raw_v3` only allow the TEST stream — live is blocked client-side.
 
 ## Purchase Order Schema Structure
 

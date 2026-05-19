@@ -88,12 +88,68 @@ class OrderfulMCPServer {
         const result = await this.listInboxTransactions(args);
         return JSON.stringify(result, null, 2);
       },
+      list_transactions: async (args) => {
+        const result = await this.listTransactions(args);
+        return JSON.stringify(result, null, 2);
+      },
+      get_transaction: async (args) => {
+        const result = await this.getTransaction(args);
+        return JSON.stringify(result, null, 2);
+      },
+      get_composite_transaction: async (args) => {
+        const result = await this.getCompositeTransaction(args);
+        return JSON.stringify(result, null, 2);
+      },
+      get_transaction_errors: async (args) => {
+        const result = await this.getTransactionErrors(args);
+        return JSON.stringify(result, null, 2);
+      },
       list_relationships_v3: async (args) => {
         const result = await this.listRelationshipsV3(args);
         return JSON.stringify(result, null, 2);
       },
       get_organization_me_v3: async () => {
         const result = await this.getOrganizationMeV3();
+        return JSON.stringify(result, null, 2);
+      },
+      list_transactions_v3: async (args) => {
+        const result = await this.listTransactionsV3(args);
+        return JSON.stringify(result, null, 2);
+      },
+      get_transaction_v3: async (args) => {
+        const result = await this.getTransactionV3(args);
+        return JSON.stringify(result, null, 2);
+      },
+      get_transaction_message_v3: async (args) => {
+        const result = await this.getTransactionMessageV3(args);
+        return JSON.stringify(result, null, 2);
+      },
+      create_transaction_v3: async (args) => {
+        const result = await this.createTransactionV3(args);
+        return JSON.stringify(result, null, 2);
+      },
+      create_transaction_raw_v3: async (args) => {
+        const result = await this.createTransactionRawV3(args);
+        return JSON.stringify(result, null, 2);
+      },
+      confirm_delivery_v3: async (args) => {
+        const result = await this.confirmDeliveryV3(args);
+        return JSON.stringify(result, null, 2);
+      },
+      get_transaction_acknowledgment_v3: async (args) => {
+        const result = await this.getTransactionAcknowledgmentV3(args);
+        return JSON.stringify(result, null, 2);
+      },
+      set_transaction_acknowledgment_v3: async (args) => {
+        const result = await this.setTransactionAcknowledgmentV3(args);
+        return JSON.stringify(result, null, 2);
+      },
+      convert_data: async (args) => {
+        const result = await this.convertData(args);
+        return JSON.stringify(result, null, 2);
+      },
+      generate_label: async (args) => {
+        const result = await this.generateLabel(args);
         return JSON.stringify(result, null, 2);
       },
     };
@@ -244,6 +300,103 @@ class OrderfulMCPServer {
               required: ['inboxId'],
             },
           },
+          // Composite Transactions (legacy unversioned /transactions endpoints)
+          {
+            name: 'list_transactions',
+            description: 'List composite transactions for the acting organization with filters: createdAt date range, direction, business number, transaction type, sender/receiver ISA IDs, stream, and validation/delivery/acknowledgment statuses. Returns paginated results with metadata. Use this for the UI-style transaction list (composite view). AUTH CAVEAT: this endpoint requires a web-session (WEB_ANY) bearer token with an acting-org context; calls authenticated only via orderful-api-key will return 403. Prefer list_transactions_v3 when using API-key auth.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                prevCursor: { type: 'string', description: 'Pagination cursor for previous page (pre-encoded by server, pass through verbatim)' },
+                nextCursor: { type: 'string', description: 'Pagination cursor for next page (pre-encoded by server, pass through verbatim)' },
+                limit: { type: 'integer', description: 'Number of items to return' },
+                direction: {
+                  type: 'array',
+                  description: 'Filter by direction(s).',
+                  items: { type: 'string', enum: ['INBOUND', 'OUTBOUND'] }
+                },
+                businessNumber: {
+                  type: 'array',
+                  description: 'Filter by business number(s) (e.g. PO number).',
+                  items: { type: 'string' }
+                },
+                transactionType: {
+                  type: 'array',
+                  description: 'Filter by transaction type(s), e.g. ["850_PURCHASE_ORDER", "810_INVOICE"].',
+                  items: { type: 'string' }
+                },
+                validationStatus: {
+                  type: 'array',
+                  description: 'Filter by message validation status(es).',
+                  items: { type: 'string' }
+                },
+                deliveryStatus: {
+                  type: 'array',
+                  description: 'Filter by delivery status(es).',
+                  items: { type: 'string' }
+                },
+                acknowledgmentStatus: {
+                  type: 'array',
+                  description: 'Filter by acknowledgment status(es).',
+                  items: { type: 'string' }
+                },
+                stream: {
+                  type: 'array',
+                  description: 'Filter by stream(s).',
+                  items: { type: 'string', enum: ['TEST', 'PRODUCTION'] }
+                },
+                ownerIsaId: {
+                  type: 'array',
+                  description: 'Filter by owner (your organization) ISA ID(s).',
+                  items: { type: 'string' }
+                },
+                partnerIsaId: {
+                  type: 'array',
+                  description: 'Filter by partner (counterparty) ISA ID(s).',
+                  items: { type: 'string' }
+                },
+                createdAtStart: { type: 'string', description: 'ISO-8601 lower bound for createdAt (inclusive).' },
+                createdAtEnd: { type: 'string', description: 'ISO-8601 upper bound for createdAt (exclusive).' },
+                orderfulApiVersion: { type: 'string', description: 'Optional API version header override' }
+              }
+            }
+          },
+          {
+            name: 'get_transaction',
+            description: 'Get a composite transaction by its numeric EDI transaction ID. Returns the full composite-transaction detail (messages, deliveries, acknowledgments). AUTH CAVEAT: requires WEB_ANY bearer-token auth with an acting-org context; orderful-api-key auth returns 403. Prefer get_transaction_v3 when using API-key auth.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                transactionId: { type: 'integer', description: 'The numeric EDI transaction ID.' },
+                orderfulApiVersion: { type: 'string', description: 'Optional API version header override' }
+              },
+              required: ['transactionId']
+            }
+          },
+          {
+            name: 'get_composite_transaction',
+            description: 'Get a composite transaction by its UUID compositeTransactionId. Returns the full composite-transaction detail (messages, deliveries, acknowledgments). AUTH CAVEAT: requires WEB_ANY bearer-token auth with an acting-org context; orderful-api-key auth returns 403.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                compositeTransactionId: { type: 'string', description: 'UUID of the composite transaction.' },
+                orderfulApiVersion: { type: 'string', description: 'Optional API version header override' }
+              },
+              required: ['compositeTransactionId']
+            }
+          },
+          {
+            name: 'get_transaction_errors',
+            description: 'Get the errors for a composite transaction (integration-payload errors or validation errors). The {transactionId} path parameter is the UUID compositeTransactionId, not the numeric EDI transaction ID. AUTH CAVEAT: requires WEB_ANY bearer-token auth with an acting-org context; orderful-api-key auth returns 403.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                compositeTransactionId: { type: 'string', description: 'UUID of the composite transaction whose errors to fetch.' },
+                orderfulApiVersion: { type: 'string', description: 'Optional API version header override' }
+              },
+              required: ['compositeTransactionId']
+            }
+          },
           // V3 API Tools
           {
             name: 'list_relationships_v3',
@@ -278,6 +431,275 @@ class OrderfulMCPServer {
             inputSchema: {
               type: 'object',
               properties: {}
+            }
+          },
+          // V3 Transactions — history, retrieval, and creation
+          {
+            name: 'list_transactions_v3',
+            description: 'List/search transactions (historical) with rich filters: date range, stream, sender/receiver ISA IDs, transaction types, business numbers, validation/delivery/acknowledgment statuses, and reference identifiers. Use this to answer questions like "how many 850 POs did I receive last month from X?".',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                prevCursor: { type: 'string', description: 'Pagination cursor for previous page' },
+                nextCursor: { type: 'string', description: 'Pagination cursor for next page' },
+                createdAt: {
+                  type: 'string',
+                  description: 'Date range in interval notation: "[startISO,endISO)". Either bound may be empty. Example: "[2026-04-15T00:00:00Z,2026-05-15T23:59:59Z)".'
+                },
+                stream: {
+                  type: 'array',
+                  description: 'Filter by stream(s). One or more of TEST, LIVE.',
+                  items: { type: 'string', enum: ['TEST', 'LIVE'] }
+                },
+                businessNumber: {
+                  type: 'array',
+                  description: 'Up to 5 business numbers, each up to 255 chars.',
+                  items: { type: 'string', maxLength: 255 },
+                  maxItems: 5
+                },
+                transactionType: {
+                  type: 'array',
+                  description: 'Up to 5 transaction types, e.g. ["850_PURCHASE_ORDER", "810_INVOICE"].',
+                  items: { type: 'string' },
+                  maxItems: 5
+                },
+                validationStatus: {
+                  type: 'array',
+                  description: 'One or more message validation statuses.',
+                  items: { type: 'string' }
+                },
+                deliveryStatus: {
+                  type: 'array',
+                  description: 'One or more delivery statuses.',
+                  items: { type: 'string' }
+                },
+                acknowledgmentStatus: {
+                  type: 'array',
+                  description: 'One or more acknowledgment statuses.',
+                  items: { type: 'string' }
+                },
+                senderIsaId: {
+                  type: 'array',
+                  description: 'Up to 5 sender ISA IDs to filter by.',
+                  items: { type: 'string' },
+                  maxItems: 5
+                },
+                receiverIsaId: {
+                  type: 'array',
+                  description: 'Up to 5 receiver ISA IDs to filter by.',
+                  items: { type: 'string' },
+                  maxItems: 5
+                },
+                referenceIdentifier: { type: 'string', description: 'Reference identifier value to filter by (mutually exclusive with the specific sender/receiver reference identifier filters below).' },
+                senderInterchangeReferenceIdentifier: { type: 'string' },
+                senderGroupReferenceIdentifier: { type: 'string' },
+                senderTransactionReferenceIdentifier: { type: 'string' },
+                receiverInterchangeReferenceIdentifier: { type: 'string' },
+                receiverGroupReferenceIdentifier: { type: 'string' },
+                receiverTransactionReferenceIdentifier: { type: 'string' },
+                orderfulApiVersion: { type: 'string', description: 'Optional API version header override' }
+              }
+            }
+          },
+          {
+            name: 'get_transaction_v3',
+            description: 'Retrieve a single transaction by ID. Optionally embed the message payload with expand="message".',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                transactionId: { type: 'number', description: 'The numeric transaction ID' },
+                expand: { type: 'string', enum: ['message'], description: 'Optional. Set to "message" to embed the message payload.' },
+                orderfulApiVersion: { type: 'string', description: 'Optional API version header override' }
+              },
+              required: ['transactionId']
+            }
+          },
+          {
+            name: 'get_transaction_message_v3',
+            description: 'Retrieve the message payload (Orderful JSON) for a specific transaction.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                transactionId: { type: 'number', description: 'The numeric transaction ID' },
+                orderfulApiVersion: { type: 'string', description: 'Optional API version header override' }
+              },
+              required: ['transactionId']
+            }
+          },
+          {
+            name: 'create_transaction_v3',
+            description: 'Create a transaction via the V3 API (TEST STREAM ONLY). Accepts sender/receiver as objects with isaId, type as an object with name, and the message body. Use this for newer integrations; prefer create_transaction for the legacy flow.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                type: {
+                  type: 'object',
+                  description: 'Object describing the transaction type, e.g. { "name": "850_PURCHASE_ORDER" }.',
+                  properties: { name: { type: 'string' } },
+                  required: ['name']
+                },
+                stream: {
+                  type: 'string',
+                  description: 'Stream — must be "TEST" (live is blocked client-side for safety).',
+                  enum: ['TEST'],
+                  default: 'TEST'
+                },
+                message: {
+                  type: 'object',
+                  description: 'Transaction document conforming to the schema for the specified type. See zod:// resources.'
+                },
+                summary: {
+                  type: 'object',
+                  description: 'Optional summary payload (mutually exclusive with message).'
+                },
+                sender: {
+                  type: 'object',
+                  description: 'Sender identity, e.g. { "isaId": "MosaicDemo" }.',
+                  properties: { isaId: { type: 'string' } },
+                  required: ['isaId']
+                },
+                receiver: {
+                  type: 'object',
+                  description: 'Receiver identity, e.g. { "isaId": "AMAZON" }.',
+                  properties: { isaId: { type: 'string' } },
+                  required: ['isaId']
+                },
+                orderfulApiVersion: { type: 'string', description: 'Optional API version header override' }
+              },
+              required: ['type', 'stream', 'sender', 'receiver']
+            }
+          },
+          {
+            name: 'create_transaction_raw_v3',
+            description: 'Create a transaction from a raw EDI string (e.g. raw X12). TEST STREAM ONLY. Use when you have raw EDI rather than Orderful JSON.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                stream: {
+                  type: 'string',
+                  description: 'Stream — must be "TEST".',
+                  enum: ['TEST'],
+                  default: 'TEST'
+                },
+                rawMessage: {
+                  type: 'string',
+                  description: 'Raw EDI payload as a string (e.g. raw X12).'
+                },
+                sender: {
+                  type: 'object',
+                  description: 'Sender identity, e.g. { "isaId": "MosaicDemo" }.',
+                  properties: { isaId: { type: 'string' } },
+                  required: ['isaId']
+                },
+                receiver: {
+                  type: 'object',
+                  description: 'Receiver identity, e.g. { "isaId": "AMAZON" }.',
+                  properties: { isaId: { type: 'string' } },
+                  required: ['isaId']
+                },
+                body: {
+                  type: 'object',
+                  description: 'Override: if the V3 raw endpoint expects an additional shape, pass the full body here and it will be sent as-is.'
+                },
+                orderfulApiVersion: { type: 'string', description: 'Optional API version header override' }
+              },
+              required: ['stream']
+            }
+          },
+          {
+            name: 'confirm_delivery_v3',
+            description: 'Batch confirm delivery status for one or more transactions. Each item indicates whether a transaction was DELIVERED or FAILED at your endpoint, with an optional note added to the audit trail.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                items: {
+                  type: 'array',
+                  description: 'Array of {transactionId, deliveryStatus, note} entries.',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      transactionId: { type: 'string', description: 'Transaction ID (string)' },
+                      deliveryStatus: { type: 'string', enum: ['DELIVERED', 'FAILED'], description: 'Outcome at your endpoint' },
+                      note: { type: 'string', maxLength: 240, description: 'Optional audit note' }
+                    },
+                    required: ['transactionId', 'deliveryStatus']
+                  }
+                },
+                orderfulApiVersion: { type: 'string', description: 'Optional API version header override' }
+              },
+              required: ['items']
+            }
+          },
+          {
+            name: 'get_transaction_acknowledgment_v3',
+            description: 'Retrieve the acknowledgment record for a transaction (e.g. whether the receiver accepted or rejected the EDI document).',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                transactionId: { type: 'number', description: 'The numeric transaction ID' },
+                orderfulApiVersion: { type: 'string', description: 'Optional API version header override' }
+              },
+              required: ['transactionId']
+            }
+          },
+          {
+            name: 'set_transaction_acknowledgment_v3',
+            description: 'Set the acknowledgment status (ACCEPTED or REJECTED) for a transaction, optionally with error messages.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                transactionId: { type: 'number', description: 'The numeric transaction ID' },
+                status: { type: 'string', enum: ['ACCEPTED', 'REJECTED'], description: 'Acknowledgment status to set.' },
+                errors: {
+                  type: 'array',
+                  description: 'Optional error messages explaining a REJECTED status.',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      path: { type: 'string', description: 'JSON pointer to the offending field, e.g. "/message"' },
+                      code: { type: 'string', description: 'Error code, e.g. "00"' },
+                      message: { type: 'string', description: 'Human-readable error message' }
+                    }
+                  }
+                },
+                orderfulApiVersion: { type: 'string', description: 'Optional API version header override' }
+              },
+              required: ['transactionId', 'status']
+            }
+          },
+          // Utility endpoints
+          {
+            name: 'convert_data',
+            description: 'Convert data between formats (e.g. raw X12 EDI ↔ Orderful JSON) without creating a transaction. Useful for translating payloads in-place.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                body: {
+                  type: 'object',
+                  description: 'Raw request body for POST /v3/convert. Pass through whatever the convert endpoint accepts (e.g. { "from": "x12", "to": "orderfulJson", "transactionType": "850_PURCHASE_ORDER", "message": "..." }).'
+                },
+                orderfulApiVersion: { type: 'string', description: 'Optional API version header override' }
+              },
+              required: ['body']
+            }
+          },
+          {
+            name: 'generate_label',
+            description: 'Generate a shipping label via POST /v3/labels. Pass the label request body and any query parameters; payload shape is provider-specific.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                body: {
+                  type: 'object',
+                  description: 'Raw request body for POST /v3/labels.'
+                },
+                query: {
+                  type: 'object',
+                  description: 'Optional query parameters (forwarded as ?key=value pairs).'
+                },
+                orderfulApiVersion: { type: 'string', description: 'Optional API version header override' }
+              },
+              required: ['body']
             }
           }
         ],
@@ -681,6 +1103,75 @@ To obtain your API credentials for this MCP server, follow these steps:
     return response.data;
   }
 
+  // Composite Transactions (legacy unversioned /transactions endpoints)
+
+  buildLegacyHeaders(params) {
+    const headers = {};
+    if (params && params.orderfulApiVersion) {
+      headers['orderful-api-version'] = params.orderfulApiVersion;
+    }
+    return headers;
+  }
+
+  async listTransactions(params = {}) {
+    const headers = this.buildLegacyHeaders(params);
+    const qp = new URLSearchParams();
+
+    const scalar = ['prevCursor', 'nextCursor', 'limit', 'createdAtStart', 'createdAtEnd'];
+    for (const key of scalar) {
+      if (params[key] !== undefined && params[key] !== null && params[key] !== '') {
+        qp.append(key, String(params[key]));
+      }
+    }
+
+    const arrayKeys = [
+      'direction', 'businessNumber', 'transactionType',
+      'validationStatus', 'deliveryStatus', 'acknowledgmentStatus',
+      'stream', 'ownerIsaId', 'partnerIsaId',
+    ];
+    for (const key of arrayKeys) {
+      const val = params[key];
+      if (val === undefined || val === null) continue;
+      const arr = Array.isArray(val) ? val : [val];
+      for (const item of arr) qp.append(key, String(item));
+    }
+
+    const qs = qp.toString();
+    const url = `/transactions${qs ? '?' + qs : ''}`;
+    const response = await this.httpClient.get(url, { headers });
+    return response.data;
+  }
+
+  async getTransaction(params) {
+    this.validateRequired(params, ['transactionId'], 'get_transaction');
+    const headers = this.buildLegacyHeaders(params);
+    const response = await this.httpClient.get(
+      `/transactions/${params.transactionId}`,
+      { headers }
+    );
+    return response.data;
+  }
+
+  async getCompositeTransaction(params) {
+    this.validateRequired(params, ['compositeTransactionId'], 'get_composite_transaction');
+    const headers = this.buildLegacyHeaders(params);
+    const response = await this.httpClient.get(
+      `/transactions/${params.compositeTransactionId}`,
+      { headers }
+    );
+    return response.data;
+  }
+
+  async getTransactionErrors(params) {
+    this.validateRequired(params, ['compositeTransactionId'], 'get_transaction_errors');
+    const headers = this.buildLegacyHeaders(params);
+    const response = await this.httpClient.get(
+      `/transactions/${params.compositeTransactionId}/errors`,
+      { headers }
+    );
+    return response.data;
+  }
+
   // V3 API Methods
   async listRelationshipsV3(params = {}) {
     const queryParams = new URLSearchParams();
@@ -696,6 +1187,194 @@ To obtain your API credentials for this MCP server, follow these steps:
 
   async getOrganizationMeV3() {
     const response = await this.httpClient.get('/v3/organizations/me');
+    return response.data;
+  }
+
+  // ----- V3 Transaction methods (history / retrieval / creation / ack) -----
+
+  buildV3Headers(params) {
+    const headers = {};
+    if (params && params.orderfulApiVersion) {
+      headers['orderful-api-version'] = params.orderfulApiVersion;
+    }
+    return headers;
+  }
+
+  async listTransactionsV3(params = {}) {
+    const headers = this.buildV3Headers(params);
+    const qp = new URLSearchParams();
+
+    const scalar = [
+      'prevCursor', 'nextCursor', 'createdAt',
+      'referenceIdentifier',
+      'senderInterchangeReferenceIdentifier', 'senderGroupReferenceIdentifier', 'senderTransactionReferenceIdentifier',
+      'receiverInterchangeReferenceIdentifier', 'receiverGroupReferenceIdentifier', 'receiverTransactionReferenceIdentifier',
+    ];
+    for (const key of scalar) {
+      if (params[key] !== undefined && params[key] !== null && params[key] !== '') {
+        qp.append(key, String(params[key]));
+      }
+    }
+
+    const arrayKeys = ['stream', 'businessNumber', 'transactionType', 'validationStatus', 'deliveryStatus', 'acknowledgmentStatus', 'senderIsaId', 'receiverIsaId'];
+    for (const key of arrayKeys) {
+      const val = params[key];
+      if (val === undefined || val === null) continue;
+      const arr = Array.isArray(val) ? val : [val];
+      for (const item of arr) qp.append(key, String(item));
+    }
+
+    const qs = qp.toString();
+    const url = `/v3/transactions${qs ? '?' + qs : ''}`;
+    const response = await this.httpClient.get(url, { headers });
+    return response.data;
+  }
+
+  async getTransactionV3(params) {
+    this.validateRequired(params, ['transactionId'], 'get_transaction_v3');
+    const headers = this.buildV3Headers(params);
+    const qp = new URLSearchParams();
+    if (params.expand) qp.append('expand', params.expand);
+    const qs = qp.toString();
+    const url = `/v3/transactions/${params.transactionId}${qs ? '?' + qs : ''}`;
+    const response = await this.httpClient.get(url, { headers });
+    return response.data;
+  }
+
+  async getTransactionMessageV3(params) {
+    this.validateRequired(params, ['transactionId'], 'get_transaction_message_v3');
+    const headers = this.buildV3Headers(params);
+    const response = await this.httpClient.get(
+      `/v3/transactions/${params.transactionId}/message`,
+      { headers }
+    );
+    return response.data;
+  }
+
+  async createTransactionV3(params) {
+    this.validateRequired(params, ['type', 'stream', 'sender', 'receiver'], 'create_transaction_v3');
+
+    if (String(params.stream).toUpperCase() !== 'TEST') {
+      throw new McpError(
+        ErrorCode.InvalidParams,
+        'Safety restriction: Only TEST stream transactions are allowed. Set stream to "TEST".'
+      );
+    }
+    if (!params.message && !params.summary) {
+      throw new McpError(
+        ErrorCode.InvalidParams,
+        'create_transaction_v3 requires either "message" or "summary".'
+      );
+    }
+
+    const headers = this.buildV3Headers(params);
+
+    const body = {
+      type: params.type,
+      stream: params.stream,
+      sender: params.sender,
+      receiver: params.receiver,
+    };
+    if (params.message !== undefined) {
+      body.message = typeof params.message === 'string' ? JSON.parse(params.message) : params.message;
+    }
+    if (params.summary !== undefined) {
+      body.summary = typeof params.summary === 'string' ? JSON.parse(params.summary) : params.summary;
+    }
+
+    const response = await this.httpClient.post('/v3/transactions', body, { headers });
+    return response.data;
+  }
+
+  async createTransactionRawV3(params) {
+    this.validateRequired(params, ['stream'], 'create_transaction_raw_v3');
+
+    if (String(params.stream).toUpperCase() !== 'TEST') {
+      throw new McpError(
+        ErrorCode.InvalidParams,
+        'Safety restriction: Only TEST stream transactions are allowed. Set stream to "TEST".'
+      );
+    }
+
+    const headers = this.buildV3Headers(params);
+
+    let body;
+    if (params.body && typeof params.body === 'object') {
+      body = params.body;
+    } else {
+      body = {
+        stream: params.stream,
+      };
+      if (params.sender) body.sender = params.sender;
+      if (params.receiver) body.receiver = params.receiver;
+      if (params.rawMessage !== undefined) body.message = params.rawMessage;
+    }
+
+    const response = await this.httpClient.post('/v3/transactions/raw', body, { headers });
+    return response.data;
+  }
+
+  async confirmDeliveryV3(params) {
+    this.validateRequired(params, ['items'], 'confirm_delivery_v3');
+    if (!Array.isArray(params.items) || params.items.length === 0) {
+      throw new McpError(ErrorCode.InvalidParams, 'confirm_delivery_v3 requires a non-empty "items" array.');
+    }
+    const headers = this.buildV3Headers(params);
+    const response = await this.httpClient.post('/v3/transactions/confirm-delivery', params.items, { headers });
+    return response.data;
+  }
+
+  async getTransactionAcknowledgmentV3(params) {
+    this.validateRequired(params, ['transactionId'], 'get_transaction_acknowledgment_v3');
+    const headers = this.buildV3Headers(params);
+    const response = await this.httpClient.get(
+      `/v3/transactions/${params.transactionId}/acknowledgment`,
+      { headers }
+    );
+    return response.data;
+  }
+
+  async setTransactionAcknowledgmentV3(params) {
+    this.validateRequired(params, ['transactionId', 'status'], 'set_transaction_acknowledgment_v3');
+    const status = String(params.status).toUpperCase();
+    if (status !== 'ACCEPTED' && status !== 'REJECTED') {
+      throw new McpError(ErrorCode.InvalidParams, 'status must be ACCEPTED or REJECTED.');
+    }
+    const headers = this.buildV3Headers(params);
+    const body = { status };
+    if (params.errors !== undefined) body.errors = params.errors;
+    const response = await this.httpClient.post(
+      `/v3/transactions/${params.transactionId}/acknowledgment`,
+      body,
+      { headers }
+    );
+    return response.data;
+  }
+
+  async convertData(params) {
+    this.validateRequired(params, ['body'], 'convert_data');
+    const headers = this.buildV3Headers(params);
+    const response = await this.httpClient.post('/v3/convert', params.body, { headers });
+    return response.data;
+  }
+
+  async generateLabel(params) {
+    this.validateRequired(params, ['body'], 'generate_label');
+    const headers = this.buildV3Headers(params);
+    const qp = new URLSearchParams();
+    if (params.query && typeof params.query === 'object') {
+      for (const [k, v] of Object.entries(params.query)) {
+        if (v === undefined || v === null) continue;
+        if (Array.isArray(v)) {
+          for (const item of v) qp.append(k, String(item));
+        } else {
+          qp.append(k, String(v));
+        }
+      }
+    }
+    const qs = qp.toString();
+    const url = `/v3/labels${qs ? '?' + qs : ''}`;
+    const response = await this.httpClient.post(url, params.body, { headers });
     return response.data;
   }
 
